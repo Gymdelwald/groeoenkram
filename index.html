@@ -1962,6 +1962,24 @@ body.idle .gsway, body.idle svg.plant, body.idle .kmap .kfi, body.idle .worm .wb
 /* Neu in dieser Version */
 .newsbox h2{margin:0 0 10px;font-size:19px}
 .newsbox ul{margin:0 0 14px;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+
+/* Gartenleiste: »Fertig« beendet das aktive Werkzeug */
+.gbar .donebtn{pointer-events:auto;background:var(--brand) !important;color:#fff !important;border-color:var(--brand) !important;min-height:44px;padding:0 16px !important;border-radius:999px !important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.toolwrap{display:flex;align-items:center;gap:8px}
+.gbar .donebtn{order:1} .gbar #toolwrap{order:2} .gbar .compasswrap{order:3}
+
+/* Rückgängig und Wiederholen im Beetplan */
+.planundo{display:inline-flex;gap:8px;margin-left:8px;vertical-align:middle}
+.planundo .undobtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.planundo .undobtn:disabled{opacity:.4}
+.main > header.top > .tools{display:flex;align-items:center;flex-wrap:wrap;justify-content:center}
+
+.errrow{justify-content:center;margin-top:6px}
+#askbox p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto}
+
+/* Beetplan: Rückgängig und Wiederholen neben der Beetauswahl; »Plan neu verteilen« steht allein mittig */
+.bedtitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bedtitle .planundo{margin-left:0}
 </style>
 </head>
 <body>
@@ -1980,7 +1998,7 @@ const CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const STORE = 'groeoenkram-v1', STORE_OLD = ['beetplaner-proto-v2']; // Speicherplatz im Browser; alte Namen werden einmalig übernommen
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 let RESCUE = null, FRESH = false, NEWS_SHOW = null; // FRESH: erster Start ohne gespeicherte Daten // Rohtext gespeicherter Daten, die sich nicht lesen ließen: wird nie überschrieben, bis die Nutzerin entscheidet
 
 // ---------- Gemüse für Reihen: Familie, Reihentypen, Symbol, Größe, Anzahl je 50 cm, frostempfindlich, Lichtbedarf (v = volle Sonne, h = Halbschatten geht), Höhe in m
@@ -2190,8 +2208,11 @@ function exampleClassic() { // früherer Beispielgarten, nur noch für die Prüf
 }
 let state;
 // Neu in dieser Version: einmal nach dem Update gezeigt (nur die wichtigsten Punkte)
-const NEWS = { '1.2.0': ['Die App startet schneller, und Garten und Beetplan reagieren beim Antippen deutlich flotter.', 'Wolken, Tiere und wiegende Pflanzen brauchen weniger Strom und ruhen nach 30 Sekunden ohne Berührung.', 'Vor jedem Update legt die App eine Sicherheitskopie im Gerät ab. Du findest sie unter Einstellungen → Datensicherung.', 'Kleinere Korrekturen: Reihen-Blatt ohne Flackern, Hinweisrahmen im Einsteiger-Modus, Gründüngung im Beet sichtbar.'] };
+const NEWS = { '1.2.1': ['Im Beetplan stehen Rückgängig und Wiederholen jetzt direkt neben der Beetauswahl; ein Neuverteilen lässt sich zurücknehmen.', 'Im Garten beendet der Knopf »Fertig« das aktive Werkzeug, zum Beispiel nach dem Setzen von Pflanzen.', 'Unter Einstellungen ganz unten lässt sich ein Fehlerbericht kopieren und weitergeben.', 'Korrigiert: Beim Start tauchen keine großen Tiere mehr oben links auf.'], '1.2.0': ['Die App startet schneller, und Garten und Beetplan reagieren beim Antippen deutlich flotter.', 'Wolken, Tiere und wiegende Pflanzen brauchen weniger Strom und ruhen nach 30 Sekunden ohne Berührung.', 'Vor jedem Update legt die App eine Sicherheitskopie im Gerät ab. Du findest sie unter Einstellungen → Datensicherung.', 'Kleinere Korrekturen: Reihen-Blatt ohne Flackern, Hinweisrahmen im Einsteiger-Modus, Gründüngung im Beet sichtbar.'] };
 // Datenstand an die aktuelle App-Version anpassen; hier kommen künftige Umbauten hinzu (Version des Datenformats bleibt v: 2)
+// Versionen vergleichen (1.2.1 > 1.2.0); für das Blatt mit den Neuerungen seit der bisherigen Version
+function verCmp(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return d; } return 0; }
+function newsSince(from) { return Object.keys(NEWS).filter(v => verCmp(v, from) > 0 && verCmp(v, APP_VERSION) <= 0).sort((a, b) => verCmp(b, a)); }
 function migrateState(s) { s.appV = APP_VERSION;
   // Standardnamen der Flächen vereinheitlichen (auch in den übrigen Gärten); selbst vergebene Namen bleiben
   const ren = a => { if (!a || typeof a.name !== 'string') return; a.name = a.name.replace(/^Dauerkulturbeet(?=$| \d+$)/, 'Dauerkultur-Beet').replace(/^Mischkulturfläche(?=$| \d+$)/, 'Mischkultur-Beet'); };
@@ -2202,7 +2223,7 @@ function migrateState(s) { s.appV = APP_VERSION;
   let raw = null; try { raw = JSON.parse(txt); } catch (e) { raw = undefined; }
   if (raw && typeof raw === 'object' && raw.v === 2 && Array.isArray(raw.areas) && raw.garden && typeof raw.years === 'object') {
     // Erster Start einer neuen Version: den bisherigen Stand unverändert als Sicherheitskopie im Gerät ablegen, bevor er angepasst wird
-    if (raw.appV !== APP_VERSION) { try { localStorage.setItem(STORE + '-vorupdate', JSON.stringify({ from: raw.appV || 'älter', to: APP_VERSION, at: new Date().toISOString(), data: txt })); } catch (e) { } if (raw.appV && NEWS[APP_VERSION]) NEWS_SHOW = APP_VERSION; }
+    if (raw.appV !== APP_VERSION) { try { localStorage.setItem(STORE + '-vorupdate', JSON.stringify({ from: raw.appV || 'älter', to: APP_VERSION, at: new Date().toISOString(), data: txt })); } catch (e) { } if (raw.appV && NEWS[APP_VERSION]) NEWS_SHOW = raw.appV; /* alle Neuerungen seit der bisherigen Version */ }
     state = migrateState(Object.assign(defaults(), raw)); }
   else { RESCUE = txt; state = defaults(); } })();
 applyRenames(state); setTimeout(() => { repairOverwinter(state); try { save(); } catch (e) { } }, 0);
@@ -2211,7 +2232,7 @@ setTimeout(() => { if (typeof gardenInit === 'function') gardenInit(); }, 0);
 (function () { const ys = Object.keys(state.years || {}).map(Number).filter(n => n > 1900); if (ys.length) state.baseYear = Math.min(state.baseYear || 9999, Math.min.apply(null, ys)); })();
 let gver = 1;
 let undoStack = [], redoStack = [], lastSnap = null;
-function gardenSnap() { const g = state.garden; return JSON.stringify({ areas: state.areas, objects: state.objects, items: state.items, paths: state.paths || [], g: { plotW: g.plotW, plotH: g.plotH, north: g.north } }); }
+function gardenSnap() { const g = state.garden; return JSON.stringify({ areas: state.areas, objects: state.objects, items: state.items, paths: state.paths || [], g: { plotW: g.plotW, plotH: g.plotH, north: g.north }, years: state.years, hintIgnore: state.hintIgnore || {}, stale: [!!state.planStale, !!state.wishChanged] }); } // Garten und Beetplan gemeinsam rückgängig machbar
 function resetHistory() { undoStack = []; redoStack = []; lastSnap = gardenSnap(); }
 function saveNow() { clearTimeout(save.tm); save.tm = 0; if (RESCUE || (typeof window !== 'undefined' && window.__noSave)) return; try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* kein Speicher verfügbar */ } }
 // ausstehende Änderungen sofort schreiben, wenn die App verlassen oder in den Hintergrund gelegt wird
@@ -2221,7 +2242,7 @@ function save() {
   if (RESCUE) return; // beschädigte Daten nicht überschreiben, solange die Nutzerin nicht entschieden hat
   const sn = gardenSnap();
   if (lastSnap === null) lastSnap = sn;
-  else if (sn !== lastSnap) { undoStack.push(lastSnap); if (undoStack.length > 80) undoStack.shift(); redoStack = []; lastSnap = sn; }
+  else if (sn !== lastSnap) { const core = x => x.replace(/,"stale":\[[^\]]*\]\}$/, '}'); if (core(sn) !== core(lastSnap)) { undoStack.push(lastSnap); if (undoStack.length > 40) undoStack.shift(); redoStack = []; } lastSnap = sn; } // nur echte Änderungen werden zu Schritten
   if (typeof updateUndo === 'function') updateUndo();
   if (typeof window !== 'undefined' && window.__noSave) return; clearTimeout(save.tm); save.tm = setTimeout(saveNow, 300); // mehrere schnelle Änderungen gemeinsam schreiben
   if (typeof cloudSave === 'function') cloudSave();
@@ -3439,9 +3460,9 @@ function renderPlan() {
   const pa = tabAreas(); if (!pa.find(a => a.id === state.selArea) && pa[0]) state.selArea = pa[0].id;
   const ho = typeof houseObj === 'function' ? houseObj() : null, houses = (state.objects || []).filter(o => o.type === 'haus');
   return '<header class="top"><div class="ttl"><span class="sub">' + esc(state.garden.name) + ', ' + pa.length + ' Anbaufläche' + (pa.length === 1 ? '' : 'n') + '</span><h1>' + (ho ? esc(ho.name || 'Haus') : 'Beetplan') + '</h1></div>' + yearBar() +
-    ((yearPlan() || {}).bestand ? '<div class="tools"><button class="btn" data-a="year" data-y="' + (state.year + 1) + '">Weiter zur Planung ' + (state.year + 1) + '</button></div><button class="iconbtn setbtn" data-a="settings" aria-label="Einstellungen" title="Einstellungen">' + ICON_GEAR + '</button></header><div class="banner">Bestand ' + state.year + ': Trag hier ein, was jetzt im Beet steht. Diese Kulturen bleiben bei der Planung für ' + (state.year + 1) + ' stehen, bis sie abgeerntet sind.</div>' : '<div class="tools"><button class="btn' + (state.wishChanged || state.planStale ? ' attn' : '') + '"' + (state.wishChanged || state.planStale ? '' : ' disabled aria-disabled="true"') + ' data-a="replan" title="Verteilt die Kulturen in allen Beeten neu; festgepinnte bleiben stehen">Plan neu verteilen</button></div><button class="iconbtn setbtn" data-a="settings" aria-label="Einstellungen" title="Einstellungen">' + ICON_GEAR + '</button></header>') +
+    ((yearPlan() || {}).bestand ? '<div class="tools"><button class="btn" data-a="year" data-y="' + (state.year + 1) + '">Weiter zur Planung ' + (state.year + 1) + '</button></div><button class="iconbtn setbtn" data-a="settings" aria-label="Einstellungen" title="Einstellungen">' + ICON_GEAR + '</button></header><div class="banner">Bestand ' + state.year + ': Trag hier ein, was jetzt im Beet steht. Diese Kulturen bleiben bei der Planung für ' + (state.year + 1) + ' stehen, bis sie abgeerntet sind.</div>' : '<div class="tools"><button class="btn' + (state.wishChanged || state.planStale ? ' attn' : '') + '"' + (state.wishChanged || state.planStale ? '' : ' disabled aria-disabled="true"') + ' data-a="replan" title="Verteilt die Kulturen in allen Beeten neu; festgepinnte bleiben stehen">Plan neu verteilen</button>' + '</div><button class="iconbtn setbtn" data-a="settings" aria-label="Einstellungen" title="Einstellungen">' + ICON_GEAR + '</button></header>') +
     (state.wishChanged || state.planStale ? '<div class="banner">' + (state.planStale ? 'Der Garten hat sich geändert.' : 'Deine Auswahl im Katalog hat sich geändert.') + ' Mit »Plan neu verteilen« oben übernimmst du das; festgepinnte Kulturen bleiben stehen.</div>' : '') +
-    (pa.length ? '<div class="bedtitle"><label class="sr" for="bedpick">Beet wählen</label><select id="bedpick" data-c="bedpick">' + houses.map(x => '<option value="house:' + x.id + '"' + (ho && ho.id === x.id ? ' selected' : '') + '>' + esc(x.name || 'Haus') + '</option>').join('') + pa.map(x => '<option value="' + x.id + '"' + (!ho && x.id === state.selArea ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></div>' : '<div class="banner">Noch keine Beetfläche. <button class="btn small" data-a="view" data-v="garten">Fläche anlegen</button></div>') +
+    (pa.length ? '<div class="bedtitle"><label class="sr" for="bedpick">Beet wählen</label><select id="bedpick" data-c="bedpick">' + houses.map(x => '<option value="house:' + x.id + '"' + (ho && ho.id === x.id ? ' selected' : '') + '>' + esc(x.name || 'Haus') + '</option>').join('') + pa.map(x => '<option value="' + x.id + '"' + (!ho && x.id === state.selArea ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' + '<span class="planundo"><button class="undobtn" data-a="undo"' + (undoStack.length ? '' : ' disabled') + ' title="Rückgängig" aria-label="Rückgängig"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="undobtn" data-a="redo"' + (redoStack.length ? '' : ' disabled') + ' title="Wiederholen" aria-label="Wiederholen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></span>' + '</div>' : '<div class="banner">Noch keine Beetfläche. <button class="btn small" data-a="view" data-v="garten">Fläche anlegen</button></div>') +
     '<div class="planwrap' + (ho ? ' inhouse' : '') + '"><section class="bedarea"><div id="bedwrap"></div><div id="seltool"></div>' +
     '<div class="timeline"><div class="tlhead"><button class="play" data-a="play" aria-label="Jahr abspielen" id="playbtn">▶</button><div><strong id="tldate"></strong><span class="sub" id="tlkw"></span></div></div>' +
     '<label class="sr" for="tl">Zeitpunkt im Gartenjahr</label><input id="tl" type="range" min="1" max="365" step="1" value="' + state.t + '" style="--tlbg:' + frostGradient() + '">' +
@@ -3669,7 +3690,7 @@ function fitPlantIcons(root) { (root || document).querySelectorAll('svg.kplant:n
   const pad = Math.max(b.width, b.height) * 0.06; const y0 = b.y - pad, y1 = Math.max(b.y + b.height, bot + ry) + pad, x0 = Math.min(b.x, b.x + b.width / 2 - rx) - pad, x1 = Math.max(b.x + b.width, b.x + b.width / 2 + rx) + pad; sv.setAttribute('viewBox', [x0, y0, x1 - x0, y1 - y0].map(v => v.toFixed(2)).join(' ')); sv.dataset.fit = '1'; }); }
 
 function rescueView() { return '<div class="shell solo"><main class="main"><section class="card rescue"><h1>Deine gespeicherten Daten lassen sich nicht lesen</h1><p>Das kann nach einem Absturz oder einer Speicherpanne passieren. Gröönkram hat nichts überschrieben. Sichere zuerst die Rohdaten, damit sie sich vielleicht noch retten lassen, oder spiele eine frühere Sicherung ein.</p><div class="row"><button class="btn" data-a="rescuedl">Rohdaten sichern</button><label class="btn ghost filebtn">Sicherung einspielen<input type="file" accept=".json,application/json" data-c="bkfile" hidden></label><button class="btn ghost" data-a="rescuenew">Neu beginnen</button></div></section></main></div>'; }
-function versionLine() { return '<p class="sub appver">Gröönkram, Version ' + APP_VERSION + '</p>'; }
+function versionLine() { const n = typeof errLog === 'function' ? errLog().length : 0; return '<p class="sub appver">Gröönkram, Version ' + APP_VERSION + '</p><div class="row errrow"><button class="btn small ghost" data-a="errcopy">Fehlerbericht kopieren' + (n ? ' (' + n + ')' : '') + '</button>' + (n ? '<button class="btn small ghost" data-a="errclear">Leeren</button>' : '') + '</div>'; }
 // ---------- Beetansicht im Plan: gleiche Ausrichtung wie im Garten
 function linePlants(r, cells, t, o, horiz) {
   const act = r.p.filter(p => p.line && (s => s && s !== 'ab')(stageOf(p, t))); if (!act.length) return '';
@@ -5708,7 +5729,6 @@ function gardenEditor(withSite) {
     : AREA_NAMES[state.tool] || OBJ_TYPES[state.tool] ? (AREA_NAMES[state.tool] || OBJ_TYPES[state.tool]) + ': Rechteck in der Zeichenfläche aufziehen.' : '';
   const cur = state.tool === 'select' ? 'Auswählen' : state.tool === 'pflanze' ? (state.plantK ? (state.plantK === '__baum' ? 'Baum' : short(state.plantK)) : 'Pflanzen setzen') : (AREA_NAMES[state.tool] || OBJ_TYPES[state.tool] || '');
   const panel = state.toolOpen ? '<div class="toolpanel" role="dialog" aria-label="Werkzeuge"><div class="etools" role="toolbar">' +
-    grp('Bearbeiten', [['select', 'Auswählen']]) +
     grpD('Flächen anlegen', [['beet', AREA_NAMES.beet], ['misch', AREA_NAMES.misch], ['kraut', AREA_NAMES.kraut], ['hoch', AREA_NAMES.hoch], ['zier', AREA_NAMES.zier], ['wiese', AREA_NAMES.wiese]]) +
     grp('Bauten', [['haus', 'Gebäude'], ['schuppen', 'Geräteschuppen'], ['gh', AREA_NAMES.gh], ['terrasse', AREA_NAMES.terrasse], ['weg', AREA_NAMES.weg], ['mauer', 'Mauer'], ['hecke', 'Hecke'], ['kompost', 'Kompost']]) +
     plantGroups() + '</div></div>' : '';
@@ -5716,7 +5736,7 @@ function gardenEditor(withSite) {
   const mrow = mob ? '<div class="mgrow"><button class="btn small ghost" data-a="gzoom" data-d="0">Einpassen</button><details class="mdd mshade"' + (state.mShadeOpen ? ' open' : '') + '><summary class="btn small ghost">Schatten <span class="tri" aria-hidden="true"></span></summary><div class="mddbox">' + shadeControls() + '</div></details><details class="mdd mlegend"><summary class="btn small ghost">Legende <span class="tri" aria-hidden="true"></span></summary><div class="mddbox">' + gardenLegend().replace(/^<details[^>]*>/, '<div class="glegend">').replace(/<summary>[\s\S]*?<\/summary>/, '').replace(/<\/details>$/, '</div>') + '</div></details></div>' : '';
   return baseSettings(withSite) + '<div class="editor">' + (mob ? mrow : '<p class="sub ehint">' + hint + '</p>') +
     (mob ? '' : '<div class="ezoom"><button class="iconbtn" data-a="gzoom" data-d="-1" aria-label="Verkleinern">−</button><span class="sub">' + Math.round((state.gzoom || 1) * 100) + ' %</span><button class="iconbtn" data-a="gzoom" data-d="1" aria-label="Vergrößern">+</button><button class="btn small ghost" data-a="gzoom" data-d="0">Einpassen</button></div>' + shadeControls()) +
-    '<div class="ecanvas bleed"><div class="gbar" role="toolbar" aria-label="Gartenplan"><div class="undowrap"><button class="undobtn" data-a="undo"' + (undoStack.length ? '' : ' disabled') + ' title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="undobtn" data-a="redo"' + (redoStack.length ? '' : ' disabled') + ' title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div><div class="gbar-right"><div class="compasswrap" data-compass="1" title="Ziehen, um die Nordrichtung zu drehen" aria-label="Kompass, Norden ' + state.garden.north + ' Grad">' + compassSvg() + '</div><button class="multibtn' + (state.multiMode ? ' on' : '') + '" data-a="multimode" aria-pressed="' + !!state.multiMode + '" title="Mehrfachauswahl: Elemente nacheinander antippen oder Rahmen aufziehen" aria-label="Mehrfachauswahl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2" stroke-dasharray="3 2"/></svg></button><div class="toolwrap" id="toolwrap"><button class="toolbtn" data-a="toolpanel" aria-expanded="' + !!state.toolOpen + '" aria-label="Werkzeuge, aktiv: ' + esc(cur) + '" title="Werkzeuge (aktiv: ' + esc(cur) + ')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' + panel + '</div></div></div><div class="svgwrap">' + gardenSVG({ editable: true }) + '</div><div id="gpopwrap">' + popHtml() + '</div></div>' + (mob ? '' : '<div class="legendcard">' + gardenLegend() + '</div>') + '</div>';
+    '<div class="ecanvas bleed"><div class="gbar" role="toolbar" aria-label="Gartenplan"><div class="undowrap"><button class="undobtn" data-a="undo"' + (undoStack.length ? '' : ' disabled') + ' title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="undobtn" data-a="redo"' + (redoStack.length ? '' : ' disabled') + ' title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div><div class="gbar-right"><div class="compasswrap" data-compass="1" title="Ziehen, um die Nordrichtung zu drehen" aria-label="Kompass, Norden ' + state.garden.north + ' Grad">' + compassSvg() + '</div><button class="multibtn' + (state.multiMode ? ' on' : '') + '" data-a="multimode" aria-pressed="' + !!state.multiMode + '" title="Mehrfachauswahl: Elemente nacheinander antippen oder Rahmen aufziehen" aria-label="Mehrfachauswahl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2" stroke-dasharray="3 2"/></svg></button>' + (state.tool !== 'select' || pathDraft ? '<button class="btn small donebtn" data-a="tooldone">Fertig</button>' : '') + '<div class="toolwrap" id="toolwrap"><button class="toolbtn" data-a="toolpanel" aria-expanded="' + !!state.toolOpen + '" aria-label="Werkzeuge, aktiv: ' + esc(cur) + '" title="Werkzeuge (aktiv: ' + esc(cur) + ')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' + panel + '</div></div></div><div class="svgwrap">' + gardenSVG({ editable: true }) + '</div><div id="gpopwrap">' + popHtml() + '</div></div>' + (mob ? '' : '<div class="legendcard">' + gardenLegend() + '</div>') + '</div>';
 }
 function snapRow() {
   const on = ['grid', 'plot', 'areas', 'center', 'plants', 'lines'].filter(snapOn).length;
@@ -5727,8 +5747,9 @@ function snapRow() {
 function compassSvg() { const nr = state.garden.north; return '<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><circle r="1.05" fill="#FBF8EE" stroke="#5A4426" stroke-width="0.05"/><g transform="rotate(' + nr + ')"><path d="M0 -0.95 L0.28 0 L-0.28 0 Z" fill="#C8402F"/><path d="M0 0.95 L0.28 0 L-0.28 0 Z" fill="#B8AE94"/>' + [['N', 0, -0.55], ['O', 0.66, 0.12], ['S', 0, 0.8], ['W', -0.66, 0.12]].map(c => '<text x="' + c[1] + '" y="' + c[2] + '" text-anchor="middle" class="glabel dark cmp" transform="rotate(' + (-nr) + ' ' + c[1] + ' ' + (c[2] - 0.12) + ')">' + c[0] + '</text>').join('') + '</g></svg>'; }
 function updateUndo() { const u = document.querySelector('[data-a="undo"]'), r = document.querySelector('[data-a="redo"]'); if (u) u.disabled = !undoStack.length; if (r) r.disabled = !redoStack.length; }
 function applySnap(sn) {
-  const o = JSON.parse(sn); state.areas = o.areas; state.objects = o.objects; state.items = o.items; state.paths = o.paths; Object.assign(state.garden, o.g);
-  lastSnap = sn; setSel([]); pathDraft = null; gver++; for (const k in LIGHTC) delete LIGHTC[k]; state.planStale = true;
+  const o = JSON.parse(sn), geo = s0 => { const q = JSON.parse(s0); return JSON.stringify([q.areas, q.objects, q.items, q.paths, q.g]); }, geoChanged = !lastSnap || geo(lastSnap) !== geo(sn);
+  state.areas = o.areas; state.objects = o.objects; state.items = o.items; state.paths = o.paths; Object.assign(state.garden, o.g); if (o.years) state.years = o.years; if (o.hintIgnore) state.hintIgnore = o.hintIgnore; if (o.stale) { state.planStale = o.stale[0]; state.wishChanged = o.stale[1]; }
+  lastSnap = sn; setSel([]); pathDraft = null; state.selP = null; gver++; for (const k in LIGHTC) delete LIGHTC[k]; if (geoChanged && !o.stale) state.planStale = true; if (typeof renderPlanDyn === 'function') renderPlanDyn.key = null;
   if (!RESCUE) try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* kein Speicher */ }
   render();
 }
@@ -5793,9 +5814,9 @@ function bflySvg(k) { const wing = (side, fore) => { const s = side, c = fore ? 
   return '<svg viewBox="-14 -12 28 24" width="100%" height="100%" overflow="visible"><g class="bw l">' + wing(-1, false) + wing(-1, true) + '</g><g class="bw r">' + wing(1, false) + wing(1, true) + '</g><ellipse rx="1" ry="5" fill="#2E241D"/><path d="M-0.3 -5 L-2 -9 M0.3 -5 L2 -9" stroke="#2E241D" stroke-width="0.5"/></svg>'; }
 function startButterflies() {
   if (window.__bfRAF) return; const R = Math.random;
-  let ov = document.getElementById('bflies'); if (!ov) { ov = document.createElement('div'); ov.id = 'bflies'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov); }
+  let ov = document.getElementById('bflies'); if (!ov) { ov = document.createElement('div'); ov.id = 'bflies'; ov.style.display = 'none'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov); }
   const B = []; const n = 3;
-  for (let i = 0; i < n; i++) { const el = document.createElement('div'); el.className = 'bfly'; const sh = document.createElement('div'); sh.className = 'bfsh'; el.innerHTML = bflySvg(BFLY_KINDS[i % BFLY_KINDS.length]); ov.appendChild(sh); ov.appendChild(el);
+  for (let i = 0; i < n; i++) { const el = document.createElement('div'); el.style.display = 'none'; el.className = 'bfly'; const sh = document.createElement('div'); sh.style.display = 'none'; sh.className = 'bfsh'; el.innerHTML = bflySvg(BFLY_KINDS[i % BFLY_KINDS.length]); ov.appendChild(sh); ov.appendChild(el);
     B.push({ el, sh, x: R() * state.garden.plotW, y: R() * state.garden.plotH, a: R() * 6.28, v: 1, mode: i < 2 ? 'fly' : 'away', until: performance.now() + 8000 + R() * 15000, tx: 0, ty: 0, ph: R() * 6, h: 1.2 }); }
   const blooms = () => { const out = [], add = (f, w) => { for (let i = 0; i < w; i++) out.push(f); };
     (state.areas || []).forEach(a => { if (a.type === 'zier' || a.type === 'wiese' || a.type === 'kraut') add(() => [a.x + 0.15 + R() * (a.w - 0.3), a.y + 0.15 + R() * (a.h - 0.3)], a.type === 'kraut' ? 1 : 2); }); // Zierstreifen, Blumenwiese, Kräuterbeet
@@ -5808,7 +5829,7 @@ function startButterflies() {
   B.forEach(target);
   let last = performance.now();
   const step = now => {
-    if (!window.__animReady) { window.__bfRAF = requestAnimationFrame(step); return; } // erst nach dem Start loslegen
+    if (!window.__animReady) { const o0 = document.getElementById('bflies'); if (o0) o0.style.display = 'none'; window.__bfRAF = requestAnimationFrame(step); return; } // erst nach dem Start loslegen, bis dahin unsichtbar
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const svg = document.querySelector('svg.gsvg.edit'), wrap = document.querySelector('.svgwrap'), reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (state.view !== 'garten' || !svg || !wrap || state.noAnimals || reduce || document.hidden) { ov.style.display = 'none'; window.__bfRAF = requestAnimationFrame(step); return; }
@@ -5900,15 +5921,15 @@ function birdSvg(k) { // von oben gesehen, Kopf zeigt nach oben; Flügel einzeln
     '<ellipse cx="-0.5" cy="-0.6" rx="0.5" ry="1.6" fill="#fff" opacity=".18"/></svg>'; }
 function startBirds() {
   if (window.__bdRAF) return; const R = Math.random;
-  let ov = document.getElementById('birds'); if (!ov) { ov = document.createElement('div'); ov.id = 'birds'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov); }
-  const B = BIRD_KINDS.map((k, i) => { const el = document.createElement('div'); el.className = 'bird'; el.innerHTML = birdSvg(k); const sh = document.createElement('div'); sh.className = 'bird bdsh'; sh.innerHTML = birdSvg(k); ov.appendChild(sh); ov.appendChild(el);
+  let ov = document.getElementById('birds'); if (!ov) { ov = document.createElement('div'); ov.id = 'birds'; ov.style.display = 'none'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov); }
+  const B = BIRD_KINDS.map((k, i) => { const el = document.createElement('div'); el.style.display = 'none'; el.className = 'bird'; el.innerHTML = birdSvg(k); const sh = document.createElement('div'); sh.style.display = 'none'; sh.className = 'bird bdsh'; sh.innerHTML = birdSvg(k); ov.appendChild(sh); ov.appendChild(el);
     return { k, el, sh, x: 0, y: 0, a: 0, turn: 0, away: performance.now() + 4000 + i * 9000 + R() * 15000, out: true, ph: R() * 6, h: 9 + R() * 5 }; });
   const enter = b => { const W = state.garden.plotW, H = state.garden.plotH, side = Math.floor(R() * 4), m = 3;
     if (side === 0) { b.x = -m; b.y = R() * H; } else if (side === 1) { b.x = W + m; b.y = R() * H; } else if (side === 2) { b.x = R() * W; b.y = -m; } else { b.x = R() * W; b.y = H + m; }
     const tx = W * (0.25 + R() * 0.5), ty = H * (0.25 + R() * 0.5); b.a = Math.atan2(ty - b.y, tx - b.x) + (R() - 0.5) * 0.6; b.turn = (R() - 0.5) * 0.8; b.out = false; b.born = performance.now(); };
   let last = performance.now();
   const step = now => {
-    if (!window.__animReady) { window.__bdRAF = requestAnimationFrame(step); return; } // erst nach dem Start loslegen
+    if (!window.__animReady) { const o0 = document.getElementById('birds'); if (o0) o0.style.display = 'none'; window.__bdRAF = requestAnimationFrame(step); return; } // erst nach dem Start loslegen, bis dahin unsichtbar
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const svg = document.querySelector('svg.gsvg.edit'), wrap = document.querySelector('.svgwrap'), reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (state.view !== 'garten' || !svg || !wrap || state.noAnimals || reduce || document.hidden) { ov.style.display = 'none'; window.__bdRAF = requestAnimationFrame(step); return; }
@@ -6049,7 +6070,7 @@ document.addEventListener('click', e => {
     let n = { auto: 0, pinned: 0, perennial: 0 }; yp.rows[ar.id].forEach(r => r.p.forEach(p => { if (c[cat(p)]) n[cat(p)]++; }));
     const tot = n.auto + n.pinned + n.perennial; if (!tot) { ask('Auf »' + ar.name + '« gibt es ' + state.year + ' nichts aus der gewählten Auswahl zu löschen.'); return; }
     const parts = []; if (n.auto) parts.push(n.auto + ' nicht gepinnte ' + (n.auto === 1 ? 'Kultur' : 'Kulturen')); if (n.pinned) parts.push(n.pinned + ' gepinnte oder eingetragene'); if (n.perennial) parts.push(n.perennial + (n.perennial === 1 ? ' Dauerkultur' : ' Dauerkulturen'));
-    ask(parts.join(', ') + ' auf »' + ar.name + '« in ' + state.year + ' löschen? Partner der gelöschten Kulturen werden mit entfernt. Das lässt sich nicht rückgängig machen.', 'Löschen', () => {
+    ask(parts.join(', ') + ' auf »' + ar.name + '« in ' + state.year + ' löschen? Partner der gelöschten Kulturen werden mit entfernt. Mit »Rückgängig« oben holst du sie zurück.', 'Löschen', () => {
       yp.rows[ar.id].forEach(r => { const gone = r.p.filter(p => c[cat(p)]).map(p => p.id); r.p = r.p.filter(p => gone.indexOf(p.id) < 0 && gone.indexOf(p.host) < 0); });
       state.selP = null; state.planStale = true; /* frei gewordene Plätze: Neuverteilen anbieten */ save(); render(); });
   }
@@ -6057,7 +6078,8 @@ document.addEventListener('click', e => {
   else if (a === 'replan' && (yearPlan() || {}).bestand) { return; }
   else if (a === 'replan' && !(state.wishChanged || state.planStale)) { return; } // nichts geändert: Neuverteilen ergäbe dieselbe Belegung
   else if (a === 'replan') { if (state.noGD) Object.keys(state.noGD).forEach(k => { if (k.indexOf(state.year + '|') === 0) delete state.noGD[k]; }); /* Neuverteilen setzt auch von Hand entfernte Gründüngung wieder */ const sig = () => JSON.stringify(Object.values((yearPlan() || {}).rows || {}).map(rs => rs.map(r => r.p.map(p => p.k + '@' + p.s).join('+')))), before = sig();
-    buildPlan(state.year, true); state.planStale = false; state.view = state.view === 'garten' ? 'plan' : state.view; state.t = fullestDay(); render();
+    const u0 = undoStack.length, snap0 = lastSnap; buildPlan(state.year, true); state.planStale = false; state.view = state.view === 'garten' ? 'plan' : state.view; state.t = fullestDay(); render();
+    if (sig() === before) { saveNow(); undoStack.length = Math.min(undoStack.length, u0); lastSnap = gardenSnap(); if (typeof updateUndo === 'function') updateUndo(); } // nichts geändert: kein Schritt zum Zurücknehmen
     let free = 0, gd = 0; Object.keys((yearPlan() || {}).rows || {}).forEach(id => { const ar = area(id); if (!ar || !isPlant(ar) && !isFieldArea(ar)) return; yearPlan().rows[id].forEach(r => { if (r.plantable === false || r.p.some(p => !p.sys && !p.walk)) return; if (r.p.some(p => p.sys)) gd++; else free++; }); });
     const pl = n => n + (n === 1 ? ' Platz' : ' Plätze'), rest = (free ? ' ' + pl(free) + ' ' + (free === 1 ? 'bleibt' : 'bleiben') + ' leer.' : '') + (gd ? ' ' + pl(gd) + ' ' + (gd === 1 ? 'hat' : 'haben') + ' nur Gründüngung.' : '') + (free || gd ? ' Für mehr Gemüse wähle im Katalog weitere Kulturen aus.' : '');
     planToast((sig() === before ? 'Nichts zu ändern: Alle Kulturen deiner Auswahl sind schon untergebracht.' : 'Neu verteilt.') + rest); }
@@ -6120,6 +6142,9 @@ document.addEventListener('click', e => {
   else if (a === 'bkdown') downloadBackup();
   else if (a === 'gdallow') { const k = state.year + '|' + el.dataset.aid + '|' + el.dataset.pos; if (state.noGD) delete state.noGD[k]; state.planStale = true; save(); render(); planToast('Gründüngung ist hier wieder erlaubt. Mit »Plan neu verteilen« wird sie gesetzt.'); }
   else if (a === 'bkpreupd') { const p = preUpdateInfo(); if (!p) return; ask('Den Stand von Version ' + p.from + ' vom ' + new Date(p.at).toLocaleDateString('de-DE') + ' wiederherstellen? Alles, was du seit dem Update geändert hast, geht dabei verloren.', 'Wiederherstellen', () => { try { localStorage.setItem(STORE, p.data); localStorage.removeItem(STORE + '-vorupdate'); } catch (e) { } clearTimeout(save.tm); save.tm = 0; window.__noSave = true; location.reload(); }); }
+  else if (a === 'errcopy') { const txt = errReport(), done = ok => ask(ok ? 'Der Fehlerbericht ist kopiert. Füge ihn einfach in den Chat ein.' : 'Kopieren hat nicht geklappt. Halte den Text unten gedrückt, um ihn zu markieren und zu kopieren.\n\n' + txt);
+    try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (e) { done(false); } }
+  else if (a === 'errclear') { try { localStorage.removeItem(ERRKEY); } catch (e) { } render(); }
   else if (a === 'bksnooze') { state.bkSnooze = new Date().toISOString(); save(); render(); }
   else if (a === 'rescuedl') { try { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([RESCUE], { type: 'text/plain' })); a2.download = 'groeoenkram-rohdaten-' + new Date().toISOString().slice(0, 10) + '.txt'; document.body.appendChild(a2); a2.click(); a2.remove(); } catch (e) { } }
   else if (a === 'rescuenew') { ask('Wirklich neu beginnen? Die unlesbaren Daten werden dann ersetzt. Hast du die Rohdaten gesichert?', 'Neu beginnen', () => { RESCUE = null; state = defaults(); save(); render(); }); }
@@ -6128,6 +6153,8 @@ document.addEventListener('click', e => {
   else if (a === 'theme') { state.theme = el.dataset.v; applyTheme(); save(); render(); }
   else if (a === 'palette') { state.palette = el.dataset.v; applyTheme(); save(); render(); }
   else if (a === 'toolpanel') { state.toolOpen = !state.toolOpen; save(); render(); }
+  else if (a === 'tooldone') { if (pathDraft && pathDraft.pts.length > 1 && typeof finishPath === 'function') finishPath(); pathDraft = null; state.tool = 'select'; state.toolOpen = false; save(); render(); } // aktives Werkzeug beenden
+  else if (a === 'tool' && el.dataset.v === state.tool && state.tool !== 'select') { pathDraft = null; state.tool = 'select'; state.toolOpen = false; save(); render(); } // zweites Tippen wählt das Werkzeug ab
   else if (a === 'tool') { pathDraft = null; state.tool = el.dataset.v; state.toolOpen = state.tool === 'pflanze'; save(); render(); }
   else if (a === 'pick') { if (drag) return; state.tool = 'pflanze'; state.plantK = el.dataset.k; state.toolOpen = false; save(); render(); }
   else if (a === 'texrot') { const se = selEl(); if (se && se.el) { se.el.texRot = ((se.el.texRot || 0) + 90) % 360; save(); rerenderEditor(); } }
@@ -6506,7 +6533,7 @@ setTimeout(() => { const go = () => { try { if (state.onboarded && yearPlan()) h
 // Nach einem Update einmal zeigen, was neu ist (nach dem Startbildschirm, nicht während des Einsteiger-Modus)
 if (NEWS_SHOW && !FRESH) setTimeout(() => { if (state.tour && state.tour.status === 'active') return; const old = document.getElementById('askbox'); if (old) return;
   const d = document.createElement('div'); d.id = 'askbox'; d.className = 'askwrap'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-  d.innerHTML = '<div class="askbox newsbox"><h2>Neu in Version ' + esc(NEWS_SHOW) + '</h2><ul>' + NEWS[NEWS_SHOW].map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><div class="row"><button class="btn" data-a="askno">Verstanden</button></div></div>';
+  const vs = newsSince(NEWS_SHOW); if (!vs.length) return; d.innerHTML = '<div class="askbox newsbox"><h2>Neu in Version ' + esc(APP_VERSION) + '</h2>' + vs.map((v, i) => (vs.length > 1 ? '<h3>' + (i ? 'Version ' + esc(v) : 'Diese Version') + '</h3>' : '') + '<ul>' + NEWS[v].map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>').join('') + '<div class="row"><button class="btn" data-a="askno">Verstanden</button></div></div>';
   document.body.appendChild(d); }, 1400);
 // Startbildschirm etwa 1 s ab Seitenstart zeigen, dann ausblenden und entfernen
 (function () { const sp = document.getElementById('splash'); if (!sp) return; const t0 = (performance && performance.now) ? performance.now() : 0, wait = Math.max(150, 1000 - t0);
@@ -6661,6 +6688,14 @@ function calTodayEnter(from) { if (state.view === 'kalender' && from !== 'kalend
 
 // ---------- Notbremse: tritt ein unerwarteter Fehler auf, bietet die App an, die Daten zu sichern und neu zu laden
 let errShown = false;
+// Fehlerprotokoll: die letzten 15 Meldungen bleiben im Gerät, damit sie sich als Fehlerbericht weitergeben lassen
+const ERRKEY = STORE + '-fehler';
+function errLog() { try { return JSON.parse(localStorage.getItem(ERRKEY) || '[]'); } catch (e) { return []; } }
+function errRecord(msg, stack) { try { const L = errLog(); L.push({ at: new Date().toISOString(), v: APP_VERSION, view: state.view + (state.houseId ? '/haus' : '') + (state.tour && state.tour.status === 'active' ? '/einsteiger:' + state.tour.cur : ''), msg: String(msg).slice(0, 300), stack: String(stack || '').split('\n').slice(0, 6).join('\n').slice(0, 900) }); while (L.length > 15) L.shift(); localStorage.setItem(ERRKEY, JSON.stringify(L)); } catch (e) { } }
+function errReport() { const L = errLog(), ua = navigator.userAgent, st = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  return 'Gröönkram-Fehlerbericht\nVersion: ' + APP_VERSION + '\nGerät: ' + ua + '\nBildschirm: ' + window.innerWidth + '×' + window.innerHeight + (st ? ', installierte App' : ', Browser') + '\nErstellt: ' + new Date().toLocaleString('de-DE') + '\n\n' + (L.length ? L.map((e, i) => (i + 1) + '. ' + new Date(e.at).toLocaleString('de-DE') + ' · Version ' + e.v + ' · Ansicht ' + e.view + '\n' + e.msg + (e.stack ? '\n' + e.stack : '')).join('\n\n') : 'Keine Fehler aufgezeichnet.'); }
+window.addEventListener('unhandledrejection', ev => { const r = ev && ev.reason; errRecord(r && r.message || r, r && r.stack); });
+window.addEventListener('error', ev => { const msg0 = String(ev && ev.message || ''); if (!/ResizeObserver|Script error/.test(msg0)) errRecord(msg0, ev && ev.error && ev.error.stack); });
 window.addEventListener('error', ev => { if (errShown || !document.body) return; const msg = String(ev && ev.message || ''); if (/ResizeObserver|Script error/.test(msg)) return; errShown = true;
   const d = document.createElement('div'); d.className = 'errbar'; d.setAttribute('role', 'alert');
   d.innerHTML = '<span>Hoppla, da ist etwas schiefgelaufen. Deine Daten sind gespeichert. Sichere sie zur Vorsicht und lade die App neu.</span><div class="row"><button class="btn small" data-a="bkdown">Sicherung</button><button class="btn small ghost" data-a="reloadapp">Neu laden</button></div>';
