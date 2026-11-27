@@ -8,7 +8,7 @@
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#EFE9D8",
- "theme_color": "#437E30",
+ "theme_color": "#EFE9D8",
  "categories": [
   "lifestyle",
   "productivity"

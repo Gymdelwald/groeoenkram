@@ -1,6 +1,6 @@
 // Gröönkram: Hintergrunddienst für den Offline-Betrieb. Bei jeder neuen Version ändert sich der Cache-Name;
 // die neue Version wartet, bis die Nutzerin in der App auf »Aktualisieren« tippt.
-const CACHE = 'groeoenkram-1.1.0-7e35e53b';
+const CACHE = 'groeoenkram-1.1.1-a59ae505';
 const FILES = ["./", "index.html", "manifest.webmanifest", "fonts/bricolage-grotesque-latin-500-normal.woff2", "fonts/bricolage-grotesque-latin-700-normal.woff2", "fonts/nunito-sans-latin-400-normal.woff2", "fonts/nunito-sans-latin-600-normal.woff2", "fonts/nunito-sans-latin-700-normal.woff2", "fonts/caveat-latin-600-normal.woff2", "fonts/caveat-latin-700-normal.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith('groeoenkram-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
