@@ -368,7 +368,7 @@ html, body{max-width:100%}
 .gbar .compasswrap{width:48px;height:48px}
 }
 .bed .raster{inset:6px 0 0 0}
-.band.sel{box-shadow:none;background:rgba(255,236,190,.16)}
+.band.sel:not(.stripband){box-shadow:none;background:rgba(255,236,190,.16)}
 .line.edge{top:-2px}
 .line.bottom{top:auto;bottom:-6px}
 .band:last-child{margin-bottom:6px}
@@ -1413,7 +1413,7 @@ input[type=text], input[type=number], input[type=date], input[type=search], sele
 
 /* ---------- Abweichungen vom Farbkonzept bereinigt (Gartengrün, warme Neutraltöne, eine Familie Signalfarben) ---------- */
 .band.drop, .col.drop, .fghost{background:color-mix(in srgb, var(--brand2) 18%, transparent)}
-.band.sel, .col.sel{background:color-mix(in srgb, var(--brand2) 12%, transparent)}
+.band.sel:not(.stripband), .col.sel:not(.stripcol){background:color-mix(in srgb, var(--brand2) 12%, transparent)}
 .band.sel::before, .col.sel::before{background:var(--brand2)}
 .witem.focus, .kwish.focus{background:color-mix(in srgb, var(--brand2) 12%, transparent)}
 mark.warnmark{color:var(--warnink)} mark.warnmark::before{background:var(--warnink)}
@@ -1443,7 +1443,7 @@ option.dim{color:var(--muted)}
 .onbside li button.done span{background:#fff;color:var(--brand)}
 .btn.attn{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--brand)}
 .tag, .st-now, .tag.p2, .mtag.m-direkt{background:var(--brand);color:#fff}
-.band.drop, .col.drop, .fghost, .band.sel, .col.sel, .witem.focus, .kwish.focus{background:transparent}
+.band.drop, .col.drop, .fghost, .band.sel:not(.stripband), .col.sel:not(.stripcol), .witem.focus, .kwish.focus{background:transparent}
 .ubar i{background:var(--brand)}
 /* ---------- Signalfarben flächig: Vollton mit weißer Schrift, in Hell und Dunkel gleich ---------- */
 :root{--warn:#A8550C;--hint:#2B62A3;--conf:#B3261E}
@@ -2167,6 +2167,98 @@ input, textarea, select{-webkit-user-select:text;user-select:text}
 /* Hinweis: Beet hat neue Maße */
 .stalenote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--brand);background:color-mix(in srgb, var(--brand) 10%, var(--surface));font-size:13.5px;line-height:1.4}
 .stalenote span{flex:1 1 180px}
+
+@media (max-width: 760px){
+  body.bedfit #bedwrap .vbedwrap.bedpan{overflow-x:auto;overflow-y:hidden;max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+  body.bedfit #bedwrap .vbedwrap.bedpan::-webkit-scrollbar{display:none}
+  body.bedfit #bedwrap .vbedwrap.bedpan > .kies{overflow:visible !important;width:max-content !important;max-width:none !important}
+  body.bedfit #bedwrap .vbedwrap.bedpan .vlabrow{overflow:visible !important}
+  .bedvert:has(.vbedwrap.bedpan){overflow:visible}
+}
+
+/* Startbildschirm: Schriftzug erscheint erst mit der richtigen Schrift, daher ohne Größensprung */
+#splash span{opacity:0;transition:opacity .25s ease}
+#splash.ready span{opacity:1}
+#splash.out{transform:none !important} /* nur ausblenden, nicht vergrößern */
+
+/* Lagebalken: Reihenfarben genau wie A, B, C; Ausschnitt nur umrandet */
+@media (max-width: 760px){ #bedpos .bp-mini i{opacity:1 !important} #bedpos .bp-win{background:transparent !important} }
+
+/* Ausgewählter Kompoststreifen behält Farbe und Struktur, nur umrandet */
+.col.stripcol.sel{box-shadow:inset 0 0 0 3px var(--brand2)}
+/* Lagebalken: kräftigerer Rahmen, näher am Beet */
+@media (max-width: 760px){ #bedpos{margin:6px 0 0 !important} #bedpos .bp-win{border-width:3px !important} #bedpos .bp-cap{margin-top:2px} #bedpos .bp-hint{margin-top:0;line-height:1.3} #bedpos + .kies, #bedpos + .vbedwrap{margin-top:2px !important} }
+/* Ausgewählter Kompoststreifen behält Farbe und Struktur, nur der grüne Rahmen zeigt die Auswahl */
+.band.stripband.sel, .col.stripcol.sel{background-color:#A0703E !important;background-image:repeating-linear-gradient(118deg,rgba(255,220,160,.18) 0 2px,transparent 2px 6px),repeating-linear-gradient(32deg,rgba(0,0,0,.18) 0 1px,transparent 1px 7px) !important}
+.band.stripband.thin.planted.sel, .col.stripcol.thin.planted.sel{background-color:#8f7a3c !important}
+/* Lagebalken: kräftigerer Rahmen, näher am Beet */
+@media (max-width: 760px){ #bedpos .bp-win{border-width:3px !important} #bedpos{margin-bottom:0 !important} #bedpos .bp-hint{margin-top:0} #bedpos + .kies, #bedpos + .vbedwrap, #bedpos + .bedvert{margin-top:2px !important} }
+.col.stripcol.sel{background-image:repeating-linear-gradient(118deg,rgba(255,220,160,.18) 0 2px,transparent 2px 6px) !important;box-shadow:inset 0 0 0 3px var(--brand2)}
+
+/* Dach: Textur und First in einer Zeile; Blatt scrollt, wenn es höher ist als der Platz */
+.editpop .pmasse .pmrow{grid-column:1 / -1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.editpop .pmasse .pmrow .chk{min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.editpop .pmasse .pmrow .chk input{width:22px;height:22px}
+@media (max-width: 760px){ body.gedit #gpopwrap .gpop.editpop:not(.kbmode){max-height:calc(100dvh - 160px - env(safe-area-inset-top, 0px));overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px !important} }
+
+@media (max-width: 760px){
+  body.bedfit #bedwrap .hkies.bedpan{width:auto !important;max-width:100% !important;overflow-x:auto !important}
+  body.bedfit #bedwrap .hkies.krk .flabel{display:none} /* Namen nur in der Leiste, nicht überlappend im Beet */
+}
+
+/* Hervorgehobene Felder einer Kultur */
+.ftile.hl{box-shadow:inset 0 0 0 3px #F2C14E, 0 0 0 2px #5A4426 !important;z-index:3}
+.rowlbl.fsum .fbadge{min-width:26px}
+
+/* Kleine Feldkacheln (verschiebbar): Feldname oben links, Kultur unten, Schrift auf feste Bildschirmgröße */
+@media (max-width: 760px){
+  body.bedfit #bedwrap .hkies.bedpan .ftile .fname{font-size:calc(11px * var(--fz, 1)) !important;top:calc(2px * var(--fz, 1)) !important;left:calc(3px * var(--fz, 1)) !important;right:auto !important;bottom:auto !important;transform:none !important;line-height:1.1}
+  body.bedfit #bedwrap .hkies.bedpan .ftile .fk{font-size:calc(10px * var(--fz, 1)) !important;top:auto !important;bottom:calc(2px * var(--fz, 1)) !important;left:calc(3px * var(--fz, 1)) !important;right:calc(3px * var(--fz, 1)) !important;transform:none !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;text-align:left}
+}
+@media (max-width: 760px){ body.bedfit #bedwrap .hkies.krk .kframe .ficons, body.bedfit #bedwrap .hkies.krk .kframe .ficons.fillgrid{top:2px !important;bottom:2px !important;left:2px !important;right:2px !important} }
+
+/* Diese Woche im Garten */
+.weekcard{margin:8px 0 6px;border:1.5px solid var(--brand);border-radius:14px;background:var(--surface);overflow:hidden}
+.weekcard .wkh{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px 8px;background:none;border:0;text-align:left;color:var(--ink);font:inherit;min-height:44px}
+.weekcard .wkic{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+.weekcard .wkt{flex:1;min-width:0}
+.weekcard .wkt b{display:block;font-size:14.5px}
+.weekcard .wkt span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weekcard .wkprog{height:5px;margin:0 12px 10px;border-radius:3px;background:var(--line);overflow:hidden}
+.weekcard .wkprog i{display:block;height:100%;background:var(--brand);border-radius:3px}
+.weekcard ul{list-style:none;margin:0;padding:0}
+.weekcard li{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line)}
+.weekcard .wkcb{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 auto}
+.weekcard .wkcb input{width:22px;height:22px;accent-color:var(--brand)}
+.weekcard .wkl{flex:1;min-width:0;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink);font:inherit}
+.weekcard .wkl b{display:block;font-size:13.5px;font-weight:600}
+.weekcard .wkl span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weekcard li.done .wkl b{text-decoration:line-through;color:var(--muted)}
+.weekcard .status{font-size:11px;white-space:nowrap}
+.weekcard .wkmore{display:block;width:100%;min-height:40px;border:0;border-top:1px solid var(--line);background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:600}
+body.gedit .weekcard{display:none !important}
+.weekcard{flex:0 0 auto;margin:8px 12px 6px !important}
+/* Fachbegriffe */
+.gl{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:var(--brand);cursor:help}
+#glpop{position:fixed;z-index:700;display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1.5px solid var(--brand);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:13.5px;line-height:1.45;color:var(--ink)}
+#glpop strong{display:block;margin-bottom:2px}
+#glpop p{margin:0}
+#glpop .glw{flex:0 0 auto}
+
+#askbox .askbox.preview p{white-space:pre-line;text-align:left}
+
+/* Startpakete */
+.packs{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:8px 2px 2px;-webkit-overflow-scrolling:touch}
+.packs::-webkit-scrollbar{display:none}
+.packs .packlbl{font-size:12px;color:var(--muted);white-space:nowrap}
+.packs .packchip{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;white-space:nowrap}
+.packs{flex-wrap:wrap;overflow:visible}
+.packs .packlbl{flex:0 0 100%}
+
+.katlist .packs{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;margin:6px 12px 10px;padding:0}
+.katlist .packs .packlbl{grid-column:1 / -1}
+.katlist .packs .packchip{width:100%}
 </style>
 </head>
 <body>
@@ -2185,7 +2277,7 @@ const CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const STORE = 'groeoenkram-v1', STORE_OLD = ['beetplaner-proto-v2']; // Speicherplatz im Browser; alte Namen werden einmalig übernommen
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 let RESCUE = null, FRESH = false, NEWS_SHOW = null; // FRESH: erster Start ohne gespeicherte Daten // Rohtext gespeicherter Daten, die sich nicht lesen ließen: wird nie überschrieben, bis die Nutzerin entscheidet
 
 // ---------- Gemüse für Reihen: Familie, Reihentypen, Symbol, Größe, Anzahl je 50 cm, frostempfindlich, Lichtbedarf (v = volle Sonne, h = Halbschatten geht), Höhe in m
@@ -2395,7 +2487,7 @@ function exampleClassic() { // früherer Beispielgarten, nur noch für die Prüf
 }
 let state;
 // Neu in dieser Version: einmal nach dem Update gezeigt (nur die wichtigsten Punkte)
-const NEWS = { '1.4.0': ['Breite Beete bleiben am Handy lesbar: Jede Reihe ist 45 px dick, ein Balken über dem Beet zeigt, welcher Teil zu sehen ist; zum Verschieben einfach wischen.', 'Blätter lassen sich über die ganze Fläche nach unten wegwischen, die Namensleiste im Beetplan nach links. Der Garten bleibt beim Zurückkehren an derselben Stelle.', 'Herbstpflanzungen wie Knoblauch kommen nur noch auf echte Kompoststreifen. Nach neuen Beetmaßen erinnert ein Hinweis daran, den Plan neu zu verteilen.', 'Kleinere Korrekturen: Kompoststreifen am Beetrand, Ablauf der Wintererbse, größere Tippflächen.'], '1.3.1': ['Die Statusleiste übernimmt jetzt auch die neuen Farbthemen Mohn, Ziegel, Kürbis und Ocker.'], '1.3.0': ['Garten bearbeiten mit eigenem Modus: Unter dem Garten auf »Bearbeiten« tippen, dann ist viel mehr Platz. Außerhalb lässt sich nichts versehentlich verschieben.', 'Maße mit − und + ändern, ohne Tastatur. Der Fang (Magnet) steht unten in der Leiste.', 'Im Katalog zeigt jede Kultur, wo sie im Garten steht, und springt mit »Zeigen« direkt dorthin.', 'Die Zurück-Taste schließt zuerst Blätter und Menüs. Vier neue Farbthemen in warmen Tönen, der Einsteiger-Modus hat jetzt »Zurück«.'], '1.2.1': ['Im Beetplan stehen Rückgängig und Wiederholen jetzt direkt neben der Beetauswahl; ein Neuverteilen lässt sich zurücknehmen.', 'Im Garten beendet der Knopf »Fertig« das aktive Werkzeug, zum Beispiel nach dem Setzen von Pflanzen.', 'Unter Einstellungen ganz unten lässt sich ein Fehlerbericht kopieren und weitergeben.', 'Korrigiert: Beim Start tauchen keine großen Tiere mehr oben links auf.'], '1.2.0': ['Die App startet schneller, und Garten und Beetplan reagieren beim Antippen deutlich flotter.', 'Wolken, Tiere und wiegende Pflanzen brauchen weniger Strom und ruhen nach 30 Sekunden ohne Berührung.', 'Vor jedem Update legt die App eine Sicherheitskopie im Gerät ab. Du findest sie unter Einstellungen → Datensicherung.', 'Kleinere Korrekturen: Reihen-Blatt ohne Flackern, Hinweisrahmen im Einsteiger-Modus, Gründüngung im Beet sichtbar.'] };
+const NEWS = { '1.5.0': ['Im Garten zeigt »Diese Woche«, was ansteht. Abhaken geht direkt dort, ein Tipp auf eine Aufgabe springt an die Stelle im Beet.', 'Unterstrichene Fachbegriffe wie »Flächenkompost« oder »Mitsaat« erklärt der Wurm mit einem Tipp. Im Katalog gibt es Startpakete, etwa »Pflegeleicht für Einsteiger«.', 'Vor »Plan neu verteilen« zeigt eine Vorschau, was sich ändert. Auf Android kann die App einmal pro Woche an die Gartenaufgaben erinnern und vibriert kurz, wenn ein Beet einrastet.'], '1.4.0': ['Breite Beete bleiben am Handy lesbar: Jede Reihe ist 45 px dick, ein Balken über dem Beet zeigt, welcher Teil zu sehen ist; zum Verschieben einfach wischen.', 'Blätter lassen sich über die ganze Fläche nach unten wegwischen, die Namensleiste im Beetplan nach links. Der Garten bleibt beim Zurückkehren an derselben Stelle.', 'Herbstpflanzungen wie Knoblauch kommen nur noch auf echte Kompoststreifen. Nach neuen Beetmaßen erinnert ein Hinweis daran, den Plan neu zu verteilen.', 'Kleinere Korrekturen: Kompoststreifen am Beetrand, Ablauf der Wintererbse, größere Tippflächen.'], '1.3.1': ['Die Statusleiste übernimmt jetzt auch die neuen Farbthemen Mohn, Ziegel, Kürbis und Ocker.'], '1.3.0': ['Garten bearbeiten mit eigenem Modus: Unter dem Garten auf »Bearbeiten« tippen, dann ist viel mehr Platz. Außerhalb lässt sich nichts versehentlich verschieben.', 'Maße mit − und + ändern, ohne Tastatur. Der Fang (Magnet) steht unten in der Leiste.', 'Im Katalog zeigt jede Kultur, wo sie im Garten steht, und springt mit »Zeigen« direkt dorthin.', 'Die Zurück-Taste schließt zuerst Blätter und Menüs. Vier neue Farbthemen in warmen Tönen, der Einsteiger-Modus hat jetzt »Zurück«.'], '1.2.1': ['Im Beetplan stehen Rückgängig und Wiederholen jetzt direkt neben der Beetauswahl; ein Neuverteilen lässt sich zurücknehmen.', 'Im Garten beendet der Knopf »Fertig« das aktive Werkzeug, zum Beispiel nach dem Setzen von Pflanzen.', 'Unter Einstellungen ganz unten lässt sich ein Fehlerbericht kopieren und weitergeben.', 'Korrigiert: Beim Start tauchen keine großen Tiere mehr oben links auf.'], '1.2.0': ['Die App startet schneller, und Garten und Beetplan reagieren beim Antippen deutlich flotter.', 'Wolken, Tiere und wiegende Pflanzen brauchen weniger Strom und ruhen nach 30 Sekunden ohne Berührung.', 'Vor jedem Update legt die App eine Sicherheitskopie im Gerät ab. Du findest sie unter Einstellungen → Datensicherung.', 'Kleinere Korrekturen: Reihen-Blatt ohne Flackern, Hinweisrahmen im Einsteiger-Modus, Gründüngung im Beet sichtbar.'] };
 // Datenstand an die aktuelle App-Version anpassen; hier kommen künftige Umbauten hinzu (Version des Datenformats bleibt v: 2)
 // Versionen vergleichen (1.2.1 > 1.2.0); für das Blatt mit den Neuerungen seit der bisherigen Version
 function verCmp(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return d; } return 0; }
@@ -2424,7 +2516,7 @@ let gver = 1;
 let undoStack = [], redoStack = [], lastSnap = null;
 function gardenSnap() { const g = state.garden; return JSON.stringify({ areas: state.areas, objects: state.objects, items: state.items, paths: state.paths || [], g: { plotW: g.plotW, plotH: g.plotH, north: g.north }, years: state.years, hintIgnore: state.hintIgnore || {}, stale: [!!state.planStale, !!state.wishChanged] }); } // Garten und Beetplan gemeinsam rückgängig machbar
 function resetHistory() { undoStack = []; redoStack = []; lastSnap = gardenSnap(); }
-function saveNow() { clearTimeout(save.tm); save.tm = 0; if (RESCUE || (typeof window !== 'undefined' && window.__noSave)) return; try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* kein Speicher verfügbar */ } }
+function saveNow() { if (typeof remindStore === 'function' && state.remind) { clearTimeout(saveNow.rt); saveNow.rt = setTimeout(remindStore, 1500); } clearTimeout(save.tm); save.tm = 0; if (RESCUE || (typeof window !== 'undefined' && window.__noSave)) return; try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* kein Speicher verfügbar */ } }
 // ausstehende Änderungen sofort schreiben, wenn die App verlassen oder in den Hintergrund gelegt wird
 if (typeof window !== 'undefined' && window.addEventListener) { ['pagehide', 'beforeunload'].forEach(ev => window.addEventListener(ev, () => { if (save.tm) saveNow(); })); }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden && save.tm) saveNow(); });
@@ -3688,7 +3780,7 @@ function settingsDialog() {
     setSec('uiSetDar', 'Darstellung', themeSwitch()) +
     setSec('uiSetAni', 'Animation', '<label class="chk setchk"><input type="checkbox" data-c="still"' + (state.still ? '' : ' checked') + '> Pflanzen</label><label class="chk setchk"><input type="checkbox" data-c="anim" data-k="noClouds"' + (state.noClouds ? '' : ' checked') + '> Wolken</label><label class="chk setchk"><input type="checkbox" data-c="anim" data-k="noAnimals"' + (state.noAnimals ? '' : ' checked') + '> Tiere</label>') +
     setSec('uiSetTour', 'Einsteiger-Modus', '<label class="chk setchk"><input type="checkbox" data-a="tourset"' + (state.tour && (state.tour.status === 'active' || state.tour.status === 'later' || state.tour.status === 'new') ? ' checked' : '') + '> Der Regenwurm zeigt mir die ersten Schritte</label><div class="row"><button class="btn small ghost" data-a="tourrestart">Einführung von vorn beginnen</button></div><p class="sub">Jederzeit auch über die Wurmkiste im Haus erreichbar.</p>') +
-    setSec('uiSetTempo', 'Arbeitstempo', '<div class="seg2 sm" role="group" aria-label="Arbeitstempo">' + ['gemaechlich', 'normal', 'zuegig'].map(v => '<button data-a="tempo" data-v="' + v + '" aria-pressed="' + ((state.tempo || 'normal') === v) + '">' + TEMPO_LABEL[v] + '</button>').join('') + '</div><p class="sub">Passt die Zeitschätzung in der Wochenübersicht an dich an.</p>') + backupSection() +
+    setSec('uiSetTempo', 'Arbeitstempo', '<div class="seg2 sm" role="group" aria-label="Arbeitstempo">' + ['gemaechlich', 'normal', 'zuegig'].map(v => '<button data-a="tempo" data-v="' + v + '" aria-pressed="' + ((state.tempo || 'normal') === v) + '">' + TEMPO_LABEL[v] + '</button>').join('') + '</div><p class="sub">Passt die Zeitschätzung in der Wochenübersicht an dich an.</p>') + remindSection() + backupSection() +
     setSec('uiSetDel', 'Daten löschen', '<p class="sub">Alle Eingaben liegen nur auf diesem Gerät. »Alle Daten löschen« entfernt Garten, Auswahl im Katalog, alle Jahrespläne und erledigte Aufgaben und startet die Einrichtung neu, zum Beispiel für einen anderen Garten oder zum Ausprobieren.</p><div class="row"><button class="btn danger" data-a="reset">Alle Daten löschen und neu beginnen</button></div>') + versionLine() + '</div>';
 }
 // Zuklappbarer Abschnitt in den Einstellungen; Zustand wird über data-ui gemerkt (Vorgabe: offen)
@@ -3833,8 +3925,8 @@ function renderKatalog() {
     const nW = base.filter(k => wished(k.kultur)).length;
     return '<header class="top"><div class="ttl"><h1>Katalog</h1></div>' + '<button class="iconbtn setbtn" data-a="settings" aria-label="Einstellungen" title="Einstellungen">' + ICON_GEAR + '</button>' + '</header>' +
       '<div class="katbar"><label class="search"><span class="sr">Kultur suchen</span><input id="katq" type="search" placeholder="Kultur suchen" value="' + esc(state.katQ) + '"></label><details class="calfilter katfilter"' + (state.katFilterOpen ? ' open' : '') + '><summary class="btn small ghost">Filter' + (state.katCat !== 'alle' ? ' (1)' : '') + ' <span class="tri" aria-hidden="true"></span></summary><div class="filterbox"><div class="fbsec"><span class="sub">Kategorie</span><div class="fbchips">' + cats.map(c => '<button class="chip' + (state.katCat === c ? ' on' : '') + '" data-a="katcat" data-v="' + c + '" aria-pressed="' + (state.katCat === c) + '">' + c + '</button>').join('') + '</div></div><div class="fbsec"><label class="sub" for="katsort">Sortieren</label><select id="katsort" data-c="katsort">' + ['Alphabet', 'Familie', 'Reihentyp'].map(s => '<option' + (state.katSort === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div></details></div>' +
-      '<div class="seg2 katseg" role="group" aria-label="Anzeige"><button data-a="katonlyset" data-v="0" aria-pressed="' + !state.katOnly + '">Alle (' + base.length + ')</button><button data-a="katonlyset" data-v="1" aria-pressed="' + !!state.katOnly + '">Angebaut (' + nW + ')</button></div>' +
-      '<div class="katlist mlist">' + order.map(g => '<section class="kgrp">' + (g ? '<h2 class="kgh">' + esc(g) + ' <span class="sub">(' + groups[g].length + ')</span></h2>' : '') + '<div class="krows">' + groups[g].map(row).join('') + '</div></section>').join('') + (list.length ? '' : '<p class="empty">Keine Kultur passt. Suche oder Filter ändern.</p>') + '</div>';
+      '<div class="seg2 katseg" role="group" aria-label="Anzeige"><button data-a="katonlyset" data-v="0" aria-pressed="' + !state.katOnly + '">Alle (' + base.length + ')</button><button data-a="katonlyset" data-v="1" aria-pressed="' + !!state.katOnly + '">Angebaut (' + nW + ')</button></div>' + 
+      '<div class="katlist mlist">' + (state.katQ || state.katOnly ? '' : packsRow()) + order.map(g => '<section class="kgrp">' + (g ? '<h2 class="kgh">' + esc(g) + ' <span class="sub">(' + groups[g].length + ')</span></h2>' : '') + '<div class="krows">' + groups[g].map(row).join('') + '</div></section>').join('') + (list.length ? '' : '<p class="empty">Keine Kultur passt. Suche oder Filter ändern.</p>') + '</div>';
   }
   return '<header class="top"><div class="ttl"><h1>Katalog</h1></div>' +
     '<div class="tools"><label class="search"><span class="sr">Kultur suchen</span><input id="katq" type="search" placeholder="Kultur suchen" value="' + esc(state.katQ) + '"></label><label class="sr" for="katsort">Sortieren</label><select id="katsort" data-c="katsort">' + ['Alphabet', 'Familie', 'Reihentyp'].map(s => '<option' + (state.katSort === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>' + '<button class="iconbtn setbtn" data-a="settings" aria-label="Einstellungen" title="Einstellungen">' + ICON_GEAR + '</button>' + '</header>' +
@@ -3856,7 +3948,7 @@ function renderKatDetail() {
   const nlist = (a, c) => a.length ? a.map(x => '<li><span class="dot ' + c + '"></span><strong>' + esc(short(x[0])) + '</strong></li>').join('') : '<li class="sub">Keine Angaben.</li>';
   const mob = isMobile(), wk = mob && on ? '<div class="kwish' + (state.wishFocus === k.kultur ? ' focus' : '') + '" data-wk="' + esc(k.kultur) + '">' + wishControls(k) + '</div>' : '';
   return '<div class="modal' + (mob ? ' ksheet' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(k.kultur) + '"><div class="mbox">' + (mob ? '<div class="sheethandle" data-ksheet-handle="1"><span></span><button class="iconbtn" data-a="katclose" aria-label="Schließen">✕</button></div>' : '<button class="iconbtn close" data-a="katclose" aria-label="Schließen">×</button>') +
-    '<div class="mhead"><div class="mimg">' + katIcon(k.kultur) + (m ? '<span class="badges abs">' + m[1].split('').filter((x, i, a) => a.indexOf(x) === i && TYPECOL[x]).map(x => '<span class="badge" style="background:' + TYPECOL[x] + '" title="' + x + '-Reihe">' + x + '</span>').join('') + '</span>' : '') + '</div><div><h2>' + esc(k.kultur) + '</h2><span class="sub">' + (fam(k.kultur) ? esc(fam(k.kultur)) + ', ' : '') + esc(catOf(k)) + ', ' + esc(KIND_LABEL[kind(k.kultur)] || '') + (m && m[5] ? ', frostempfindlich' : '') + '</span><div><button class="btn' + (on ? '' : ' ghost') + '" data-a="wish" data-k="' + esc(k.kultur) + '">' + (on ? 'Wird angebaut' : 'Anbauen') + '</button>' + (on && unplacedKeys().indexOf(k.kultur) >= 0 ? ' <span class="tag pin kun">nicht untergebracht ' + state.year + '</span>' : '') + '</div></div></div>' + wk +
+    '<div class="mhead"><div class="mimg">' + katIcon(k.kultur) + (m ? '<span class="badges abs">' + m[1].split('').filter((x, i, a) => a.indexOf(x) === i && TYPECOL[x]).map(x => '<span class="badge" style="background:' + TYPECOL[x] + '" title="' + x + '-Reihe">' + x + '</span>').join('') + '</span>' : '') + '</div><div><h2>' + esc(k.kultur) + '</h2><span class="sub">' + (fam(k.kultur) ? esc(fam(k.kultur)) + ', ' : '') + esc(catOf(k)) + ', ' + esc(KIND_LABEL[kind(k.kultur)] || '') + (m && m[5] ? ', frostempfindlich' : '') + '</span><div><button class="btn' + (on ? '' : ' ghost') + '" data-a="wish" data-k="' + esc(k.kultur) + '">' + (on ? 'Wird angebaut' : 'Anbauen') + '</button>' + (on && unplacedKeys().indexOf(k.kultur) >= 0 ? ' <span class="tag kun" title="Steht ' + state.year + ' in keinem Beet">nicht im Plan</span>' : '') + '</div></div></div>' + wk +
     spotsHtml(k.kultur) + spacingField(k.kultur) + '<div class="mcols"><section><h3>Kulturablauf bei Spätfrost ' + fmt(F()) + '</h3><ul class="steps">' + steps + '</ul></section><section><h3>Gute Nachbarn</h3><ul class="nl">' + nlist(good, 'g') + '</ul><h3>Ungünstige Nachbarn</h3><ul class="nl">' + nlist(bad, 'b') + '</ul></section></div></div></div>';
 }
 
@@ -3894,6 +3986,40 @@ function plantSpots(k) { const yp = yearPlan(), out = [];
   return out; }
 function spotsHtml(k) { if (!wished(k) && !plantSpots(k).length) return ''; const sp = plantSpots(k);
   return '<section class="kwhere"><h3>Im Garten ' + state.year + '</h3>' + (sp.length ? '<ul>' + sp.map((x, n) => '<li><span><strong>' + esc(x.lbl) + '</strong>' + (x.t === 'bed' ? '<span class="sub"> · ' + fmt(x.s) + ' bis ' + fmt(x.e) + '</span>' : '') + '</span><button class="btn small ghost" data-a="katgoto" data-k="' + esc(k) + '" data-n="' + n + '">Zeigen</button></li>').join('') + '</ul>' : '<p class="sub">Steht ' + state.year + ' noch nirgends. Mit »Plan neu verteilen« wird sie untergebracht, sofern Platz ist; die Gründe stehen sonst im Beetplan unter »Nicht untergebracht«.</p>') + '</section>'; }
+
+// ---------- »Diese Woche« im Garten: die dringendsten Aufgaben der laufenden Woche zum Abhaken
+function weekTasks() { const today = todayDoy(), ws = weekStart(today), we = ws + 6, hid = state.calHide || {}, all = [], cy = new Date().getFullYear(), y0 = state.year;
+  if (!state.years[cy]) return { ws, list: [], y: cy }; // nur der Plan des laufenden Jahres zählt für »diese Woche«
+  try { state.year = cy; calendarGroups().forEach(g => g.tasks.forEach(t => all.push(t))); } catch (e) { state.year = y0; return { ws, list: [] }; } state.year = y0;
+  const list = all.filter(t => !hid[t.cat] && ((t.early <= we && t.late >= ws) || (t.late > 365 && t.late - 365 >= ws && ws < 60))).map(t => { const st = t.is <= we && t.ie >= ws ? 0 : we < t.is ? 2 : -1; return { t, st, dn: !!state.done[cy + ':' + t.id] }; });
+  list.sort((x, y) => (x.dn - y.dn) || (x.st - y.st) || (x.t.is - y.t.is)); return { ws, list }; }
+function weekCardHtml() { const { ws, list } = weekTasks(); if (!list.length) return ''; const open = list.filter(x => !x.dn).length, n = list.length, on = !!state.uiWeek;
+  const head = '<button class="wkh" data-a="weekcard" aria-expanded="' + on + '"><span class="wkic" aria-hidden="true">✓</span><span class="wkt"><b>' + (open ? 'Diese Woche · ' + open + ' von ' + n + ' offen' : 'Diese Woche ist alles erledigt') + '</b><span>' + (on ? 'KW ' + kw(Math.max(1, ws)) + '' : esc(list.filter(x => !x.dn).slice(0, 3).map(x => x.t.name + ': ' + x.t.typ).join(', ')) + (open > 3 ? ' …' : '')) + '</span></span><span class="wkarr" aria-hidden="true">' + (on ? '▴' : '▾') + '</span></button><div class="wkprog"><i style="width:' + Math.round((n - open) / n * 100) + '%"></i></div>';
+  if (!on) return '<section class="weekcard">' + head + '</section>';
+  const st = ['jetzt ideal', 'früh möglich'], cls = { '-1': 'st-late', 0: 'st-now', 2: 'st-early' }, lbl = { '-1': 'spät dran', 0: 'jetzt ideal', 2: 'früh möglich' };
+  const rows = list.slice(0, 5).map(x => '<li class="' + (x.dn ? 'done' : '') + '"><label class="wkcb"><input type="checkbox" data-c="donecb" data-y="' + new Date().getFullYear() + '" data-id="' + x.t.id + '"' + (x.dn ? ' checked' : '') + '><span class="sr">Erledigt</span></label><button class="wkl" data-a="weekgo" data-w="' + esc(x.t.where || '') + '"><b>' + esc(x.t.name + ': ' + x.t.typ) + '</b><span>' + esc((x.t.where || '').split(';')[0]) + '</span></button>' + (x.dn ? '' : '<span class="status ' + cls[x.st] + '">' + lbl[x.st] + '</span>') + '</li>').join('');
+  return '<section class="weekcard open">' + head + '<ul>' + rows + '</ul><button class="wkmore" data-a="weekcal">' + (n > 5 ? 'und ' + (n - 5) + ' weitere im Kalender ›' : 'Alle Aufgaben im Kalender ›') + '</button></section>'; }
+
+// ---------- Startpakete im Katalog: fertige Auswahlen für einen leichten Einstieg
+const PACKS = [
+  ['Pflegeleicht', 'Pflegeleicht für Einsteiger', ['Radieschen', 'Pflücksalat', 'Buschbohne', 'Zucchini', 'Mangold', 'Möhre, früh', 'Zwiebel, Steck- (Sommer)', 'Schnittlauch', 'Kapuzinerkresse', 'Ringelblume']],
+  ['Salatgarten', 'Salatgarten', ['Kopfsalat', 'Pflücksalat', 'Romanasalat', 'Rucola', 'Feldsalat', 'Endivie', 'Radieschen', 'Schnittlauch', 'Postelein (Winterportulak)']],
+  ['Für Kinder', 'Für Kinder', ['Radieschen', 'Erbse, Zucker-', 'Möhre, früh', 'Kartoffel, früh', 'Kürbis', 'Zuckermais', 'Erdbeere', 'Ringelblume', 'Kapuzinerkresse', 'Kresse']],
+  ['Halbschatten', 'Für halbschattige Beete', ['Pflücksalat', 'Spinat', 'Mangold', 'Feldsalat', 'Rucola', 'Kohlrabi', 'Petersilie', 'Schnittlauch', 'Kerbel']]
+].map(p => [p[0], p[1], p[2].filter(k => CULT[k])]);
+function packsRow() { return '<div class="packs" role="group" aria-label="Startpakete"><span class="packlbl">Startpakete</span>' + PACKS.map((p, i) => '<button class="chip packchip" data-a="pack" data-v="' + i + '">' + esc(p[0]) + '</button>').join('') + '</div>'; }
+
+// ---------- Erinnerungen: einmal pro Woche eine Benachrichtigung mit den offenen Gartenaufgaben (installierte App, Android/Chrome)
+function remindSupport() { return ('Notification' in window) && ('serviceWorker' in navigator) && ('periodicSync' in (window.ServiceWorkerRegistration ? ServiceWorkerRegistration.prototype : {})); }
+function remindSection() { const sup = remindSupport(), perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  return setSec('uiSetRem', 'Erinnerungen', sup ? '<label class="chk setchk"><input type="checkbox" data-c="remind"' + (state.remind && perm === 'granted' ? ' checked' : '') + '> Einmal pro Woche an die Gartenaufgaben erinnern</label><p class="sub">' + (perm === 'denied' ? 'Benachrichtigungen sind für Gröönkram blockiert. Du kannst sie in den Einstellungen deines Handys für diese App erlauben.' : 'Die Erinnerung kommt als Benachrichtigung, auch wenn die App geschlossen ist. Das Handy entscheidet selbst, wann genau sie zugestellt wird, meist im Lauf des Tages.') + '</p>'
+    : '<p class="sub">Erinnerungen gehen derzeit nur in der installierten App auf Android mit Chrome. Auf dem iPhone und im Browser zeigt dir die Karte »Diese Woche« im Garten, was ansteht.</p>'); }
+function remindStore() { if (!state.remind || !('caches' in window)) return; try { const { ws, list } = weekTasks(), open = list.filter(x => !x.dn);
+  const data = { kw: kw(Math.max(1, ws)), y: new Date().getFullYear(), n: open.length, items: open.slice(0, 4).map(x => x.t.name + ': ' + x.t.typ) };
+  caches.open('gk-remind').then(c => c.put('/__remind.json', new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } }))); } catch (e) { } }
+async function remindEnable(on) { if (!on) { state.remind = false; save(); try { const r = await navigator.serviceWorker.ready; if (r.periodicSync) await r.periodicSync.unregister('gk-week'); } catch (e) { } render(); return; }
+  let p = Notification.permission; if (p !== 'granted') p = await Notification.requestPermission(); if (p !== 'granted') { state.remind = false; save(); render(); return; }
+  state.remind = true; save(); remindStore(); try { const r = await navigator.serviceWorker.ready; await r.periodicSync.register('gk-week', { minInterval: 24 * 3600 * 1000 }); } catch (e) { if (typeof planToast === 'function') planToast('Die App muss installiert sein, damit Erinnerungen im Hintergrund kommen.'); } render(); }
 // ---------- Beetansicht im Plan: gleiche Ausrichtung wie im Garten
 function linePlants(r, cells, t, o, horiz) {
   const act = r.p.filter(p => p.line && (s => s && s !== 'ab')(stageOf(p, t))); if (!act.length) return '';
@@ -4244,7 +4370,7 @@ function renderHochGrid(a, yp, H, t) {
       const seq = list.map(p => { PLANT_FIELD = true; const h = '<span class="fic">' + plantCell(p, stageOf(p, t)) + '</span>'; PLANT_FIELD = false; return h; });
       icons = seq.join(''); gridCols = cols; }
     if (lay === 'reihen' && crops.length) { const hosts = crops.filter(p => !p.mix), mates = crops.filter(p => p.mix), main = hosts[0] || crops[0], rowH = Math.min(c.w, c.h), sp = Math.max(0.03, spacingOf(main.k) / 100), small = !!main.sys || spacingOf(main.k) <= 6, n = Math.max(2, Math.min(24, Math.round(lenM / Math.max(sp, rowH * (small ? 0.5 : 0.8))))), seq = []; for (let q = 0; q < n; q++) { const p = mates.length && q % 2 === 1 ? mates[(q >> 1) % mates.length] : (hosts.length ? hosts[q % hosts.length] : crops[q % crops.length]); PLANT_FIELD = true; seq.push('<span class="fic">' + plantCell(p, stageOf(p, t)) + '</span>'); PLANT_FIELD = false; } icons = small ? '<div class="rl2">' + seq.join('') + '</div><div class="rl2">' + seq.join('') + '</div>' : seq.join(''); } // Bilder füllen die Reihenhöhe; kleine Kulturen in zwei Pflanzreihen
-    tiles += '<div data-fn="' + c.gx + '" style="--l:' + (c.x / W * 100).toFixed(3) + '%;--t:' + (c.y / Hh * 100).toFixed(3) + '%;--w:' + (c.w / W * 100).toFixed(3) + '%;--h:' + (c.h / Hh * 100).toFixed(3) + '%" class="ftile soil' + (sel ? ' sel' : '') + (bl ? ' blocked' : '') + (act.some(p => p.sys) ? ' gd' : '') + '" data-a="bandtap" data-i="' + i + '" data-row="' + i + '" title="' + esc(act.map(p => short(p.k)).join(' + ') || (ended ? 'Mulch, frei' : 'frei')) + '">' +
+    tiles += '<div data-fn="' + c.gx + '" style="--l:' + (c.x / W * 100).toFixed(3) + '%;--t:' + (c.y / Hh * 100).toFixed(3) + '%;--w:' + (c.w / W * 100).toFixed(3) + '%;--h:' + (c.h / Hh * 100).toFixed(3) + '%" class="ftile soil' + (sel ? ' sel' : '') + (state.fldHl && fieldTitle(r, t) === state.fldHl ? ' hl' : '') + (bl ? ' blocked' : '') + (act.some(p => p.sys) ? ' gd' : '') + '" data-a="bandtap" data-i="' + i + '" data-row="' + i + '" title="' + esc(act.map(p => short(p.k)).join(' + ') || (ended ? 'Mulch, frei' : 'frei')) + '">' +
       '<span class="fname">' + rowNo(a, i) + '</span>' + (sel && !state.selStrip && layoutOf(a) === 'eigen' && c.gx !== undefined ? '<button class="btn small icon danger kfdel3 fdel" data-a="delfield" data-n="' + c.gx + '" title="Feld löschen" aria-label="Feld ' + c.gx + ' löschen">' + ICON_TRASH + '</button>' : '') + (sel && !state.selStrip && layoutOf(a) !== 'eigen' && r.p.length ? '<button class="btn small icon danger kfdel3 fdel" data-a="fieldclear" data-i="' + i + '" title="Kulturen in diesem ' + (lay === 'reihen' ? 'Reihe' : 'Feld') + ' entfernen" aria-label="' + (lay === 'reihen' ? 'Reihe ' : 'Feld ') + rowNo(a, i) + ' leeren">' + ICON_TRASH + '</button>' : '') + (bl && kind(bl) === 'obst' ? (fi0 => '<div class="obstph" title="Hier steht: ' + esc(short(bl)) + ' (Obstgehölz)">' + (fi0 ? '<svg viewBox="' + fi0.vb + '" class="phi">' + fi0.inner + '</svg>' : '') + '<span>' + esc(short(bl)) + '</span></div>')(fruitIcon(bl)) : '') + (crops.length ? '<div class="ficons' + (lay === 'reihen' ? ' rowline' + (c.h > c.w ? ' vert' : '') : ' fillgrid') + '"' + (gridCols ? ' style="grid-template-columns:repeat(' + gridCols + ',1fr);--fz:' + fz.toFixed(3) + '"' : '') + '>' + icons + '</div>' : '') + '<span class="fk">' + esc(act.filter(p => !p.sys).map(p => short(p.k)).join(' + ') || (act.length ? 'Gründüngung' : ended ? 'Mulch' : 'frei')) + '</span>' + (rowHint[i] ? '<span class="marker inline ' + rowHint[i] + '">!</span>' : '') + (lay === 'eigen' && sel ? ['nw', 'ne', 'sw', 'se'].map(h => '<i class="fh fh-' + h + '" data-fh="' + h + '" data-n="' + c.gx + '"></i>').join('') : '') + '</div>';
   });
   const cm = v => Math.round(v * 100), n = L.cells.length, c0 = L.cells[0] || { w: W, h: Hh };
@@ -4260,14 +4386,13 @@ function renderHochGrid(a, yp, H, t) {
   document.getElementById('paneldyn').innerHTML = renderPanel(H);
 }
 
-function hochLabels(a, rows, t) {
-  return rows.map((r, i) => ({ r, i })).filter(x => x.r.gx !== undefined).sort((x, y) => x.r.gy - y.r.gy || x.r.gx - y.r.gx).map(({ r, i }) => {
-    const act = r.p.filter(p => { const s = stageOf(p, t); return s && s !== 'ab' && !p.line; }), ended = r.p.some(p => stageOf(p, t) === 'ab'), crops = act.filter(p => !p.sys);
-    const title = crops.length ? crops.map(p => short(p.k)).join(' + ') : act.length ? 'Gründüngung' : ended ? 'Mulch, frei' : 'frei';
-    const sub = crops.length ? crops.map(p => stageWord(p, t)).filter((v, j, x) => x.indexOf(v) === j).join(', ') : ended ? 'abgeerntet' : 'wartet';
-    return '<button class="rowlbl' + (state.selRow === i && !state.selStrip ? ' sel' : '') + '" data-a="selrow" data-i="' + i + '"><span class="badge fbadge">' + rowNo(a, i) + '</span><span class="rl"><strong>' + esc(title) + '</strong><span>' + rowWord(a) + ' ' + rowNo(a, i) + ', ' + sub + '</span></span></button>';
-  }).join('');
-}
+function fieldTitle(r, t) { const act = r.p.filter(p => { const s = stageOf(p, t); return s && s !== 'ab' && !p.line; }), ended = r.p.some(p => stageOf(p, t) === 'ab'), crops = act.filter(p => !p.sys);
+  return crops.length ? crops.map(p => short(p.k)).join(' + ') : act.length ? 'Gründüngung' : ended ? 'Mulch, frei' : 'frei'; }
+// Namensleiste der Feldbeete: jede Kultur einmal mit der Zahl ihrer Felder; Antippen hebt diese Felder hervor
+function hochLabels(a, rows, t) { const g = {}, order = [];
+  rows.forEach((r, i) => { if (r.gx === undefined) return; const k = fieldTitle(r, t); if (!g[k]) { g[k] = []; order.push(k); } g[k].push(i); });
+  const rank = k => k === 'frei' ? 3 : k === 'Mulch, frei' ? 2 : k === 'Gründüngung' ? 1 : 0; order.sort((x, y) => rank(x) - rank(y) || g[y].length - g[x].length || x.localeCompare(y, 'de'));
+  return order.map(k => { const n = g[k].length, on = state.fldHl === k; return '<button class="rowlbl fsum' + (on ? ' sel' : '') + '" data-a="fldhl" data-v="' + esc(k) + '" aria-pressed="' + on + '"><span class="badge fbadge">' + n + '</span><span class="rl"><strong>' + esc(k) + '</strong><span>' + n + ' ' + (n === 1 ? rowWord(a) : (rowWord(a) === 'Reihe' ? 'Reihen' : 'Felder')) + (on ? ', hervorgehoben' : '') + '</span></span></button>'; }).join(''); }
 // Pflanzen an die Feldgröße anpassen
 function scaleHochIcons() { document.querySelectorAll('.hkies .ftile').forEach(t => { const k = Math.max(0.7, Math.min(2.4, Math.min(t.clientWidth, t.clientHeight) / 90)); t.style.setProperty('--k', k.toFixed(2)); }); }
 window.addEventListener('resize', () => { if (document.querySelector('.hkies')) scaleHochIcons(); });
@@ -4948,7 +5073,7 @@ function planMobilePost() {
   const keep = planMobilePost.keepFit; planMobilePost.keepFit = false;
   const ar0 = area(state.selArea), fitKey = mob && inner && ar0 ? [state.selArea, ar0.w, ar0.h, ar0.dir, ar0.rot || 0, ar0.layout || '', ar0.cellW || '', ar0.cellH || '', ar0.pathW || '', ar0.rowW || '', state.lblOpen ? 1 : 0, window.innerWidth, (yearPlan() && yearPlan().rows[state.selArea] || []).length, kies.classList.contains('krk') ? 1 : 0].join('|') : null;
   if (inner && keep) { /* Beet unverändert: Einpassung bleibt, nichts messen */ }
-  else if (inner && fitKey && planMobilePost.fit && planMobilePost.fit.key === fitKey && !kies.classList.contains('krk')) { const z = planMobilePost.fit.z; inner.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); if (planMobilePost.fit.fix) { inner.style.setProperty('--bandh', (45 / z).toFixed(2) + 'px'); inner.style.setProperty('--striph', (14 / z).toFixed(2) + 'px'); inner.classList.add('fixrows'); } kies.classList.toggle('bedpan', !!planMobilePost.fit.pan); if (lbls) lbls.style.zoom = ''; fitTail(kies, lbls); } // gemerkte Einpassung: ohne Messen
+  else if (inner && fitKey && planMobilePost.fit && planMobilePost.fit.key === fitKey && !kies.classList.contains('krk')) { const z = planMobilePost.fit.z; inner.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); if (planMobilePost.fit.fix) { inner.style.setProperty('--bandh', (45 / z).toFixed(2) + 'px'); inner.style.setProperty('--striph', (14 / z).toFixed(2) + 'px'); inner.classList.add('fixrows'); } panHost(kies).classList.toggle('bedpan', !!planMobilePost.fit.pan); if (lbls) lbls.style.zoom = ''; fitTail(kies, lbls); } // gemerkte Einpassung: ohne Messen
   else if (inner) { inner.style.zoom = ''; if (lbls) lbls.style.zoom = ''; if (kies.classList.contains('krk')) kies.style.width = '';
     if (mob) { const cs = getComputedStyle(kies), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth), avail = (document.getElementById('bedwrap') || kies).clientWidth - pad - 2, w = inner.scrollWidth || inner.offsetWidth;
       // gemeinsamer Maßstab: Breite nach der längsten Seite des Beets im Verhältnis zum größten Beet, mindestens 70 % der Breite
@@ -4958,10 +5083,11 @@ function planMobilePost() {
       if (kies.classList.contains('krk')) { kies.style.width = Math.round(target + pad) + 'px'; } // Dauerkulturbeet zeichnet sich in die vorgegebene Breite
       else { z = nat > 0 ? target / nat : 1; const vert = !!kies.querySelector('.vbed');
         if (ar && ar.type === 'misch' && vert) z = BED_ROWZ; /* senkrechte Reihen: jede Reihe 45 px breit, das Beet lässt sich seitlich verschieben */
-        else if (ar && ar.type === 'misch') { /* waagerechte Reihen: Länge auf die Bildschirmbreite, Dicke trotzdem 45 px */ inner.style.setProperty('--bandh', (45 / z).toFixed(2) + 'px'); inner.style.setProperty('--striph', (14 / z).toFixed(2) + 'px'); inner.classList.add('fixrows'); } const pan = (inner.offsetWidth || nat) * z > avail + 2 || z < BED_ZMIN; if (z < BED_ZMIN) z = BED_ZMIN; inner.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); planMobilePost.fit = { key: fitKey, z, pan, fix: inner.classList.contains('fixrows') }; kies.classList.toggle('bedpan', pan); } // nie kleiner als lesbar; zu breite Beete lassen sich seitlich verschieben
+        else if (ar && ar.type === 'misch') { /* waagerechte Reihen: Länge auf die Bildschirmbreite, Dicke trotzdem 45 px */ inner.style.setProperty('--bandh', (45 / z).toFixed(2) + 'px'); inner.style.setProperty('--striph', (14 / z).toFixed(2) + 'px'); inner.classList.add('fixrows'); } const fixr = inner.classList.contains('fixrows'), zFloor = z >= BED_ZMIN / PAN_TOL ? Math.min(z, BED_ZMIN) : BED_ZMIN, pan = !fixr && ((inner.offsetWidth || nat) * z > avail * PAN_TOL || z < zFloor); if (!fixr && z < zFloor) z = zFloor; /* waagerechte Mischkultur-Reihen passen immer in die Breite */ inner.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); planMobilePost.fit = { key: fitKey, z, pan, fix: inner.classList.contains('fixrows') }; panHost(kies).classList.toggle('bedpan', pan); } // nie kleiner als lesbar; zu breite Beete lassen sich seitlich verschieben
 
       fitTail(kies, lbls);
     } }
+  if (kies && mob) fieldMinSize(kies, inner);
   if (kies) bedPanBar(kies);
   if (typeof alignVLabels === 'function' && document.querySelector('.vlabrow')) requestAnimationFrame(alignVLabels); // Namen genau über ihre Reihen
 }
@@ -4980,7 +5106,7 @@ function planMobilePost() {
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
   if (['selrow', 'bandtap', 'selstrip', 'kselect'].indexOf(a) >= 0 && typeof isMobile === 'function' && isMobile() && !state.moveP) state.mSheet = 'row';
-  if (a === 'psheetclose') { e.preventDefault(); e.stopImmediatePropagation(); state.mSheet = null; if (state.houseSel) { state.houseSel = null; renderPlanDyn(); } else planMobilePost(); }
+  if (a === 'psheetclose') { e.preventDefault(); e.stopImmediatePropagation(); closePlanSheet(); }
   if (a === 'psheet') { e.preventDefault(); e.stopImmediatePropagation(); const v = t.dataset.v; state[v] = true; state.mSheet = v; renderPlanDyn(); }
   if (a === 'lbltog') { e.preventDefault(); e.stopImmediatePropagation(); state.lblOpen = !state.lblOpen; renderPlanDyn(); }
 }, true);
@@ -5051,7 +5177,7 @@ function fitTail(kies, lbls) {
 
 // ---------- Wischen zum Schließen: Blätter über die ganze Fläche nach unten (erst, wenn ihr Inhalt ganz oben steht), Namensleiste im Beetplan nach links
 (function () { let g = null;
-  const SHEETS = [['#paneldyn', () => { state.mSheet = null; state.selRow = null; state.selP = null; state.selStrip = null; if (state.houseSel) { state.houseSel = null; renderPlanDyn(); } else planMobilePost(); }],
+  const SHEETS = [['#paneldyn', () => closePlanSheet()],
     ['.modal.ksheet .mbox', () => { state.katDetail = null; render(); }],
     ['.calwrap aside.panel.sheet', () => { state.calSheet = false; render(); }],
     ['#gpopwrap .gpop', () => { setSel([]); rerenderEditor(); }]];
@@ -5061,10 +5187,10 @@ function fitTail(kies, lbls) {
     const lab = t.closest('#bedwrap .labels'); if (lab && state.lblOpen) { g = { kind: 'drawer', el: lab, x0: e.touches[0].clientX, y0: e.touches[0].clientY }; return; }
     for (const [sel, close] of SHEETS) { const el = t.closest(sel); if (el && getComputedStyle(el).position === 'fixed') { if (scrollTopOf(el, t) > 0) return; g = { kind: 'sheet', el, close, x0: e.touches[0].clientX, y0: e.touches[0].clientY, on: false }; return; } } }, { passive: true });
   document.addEventListener('touchmove', e => { if (!g) return; const dx = e.touches[0].clientX - g.x0, dy = e.touches[0].clientY - g.y0;
-    if (g.kind === 'drawer') { if (Math.abs(dy) > Math.abs(dx) + 6) { g = null; return; } if (dx < -6) { g.el.style.transform = 'translateX(' + Math.max(-260, dx) + 'px)'; e.preventDefault(); } return; }
+    if (g.kind === 'drawer') { if (Math.abs(dy) > Math.abs(dx) + 6) { g = null; return; } if (dx < -6) { const tx = 'translateX(' + Math.max(-260, dx) + 'px)'; g.el.style.transform = tx; const tab = document.querySelector('#bedwrap .lbltog'); if (tab) { tab.style.transition = 'none'; tab.style.translate = Math.max(-260, dx) + 'px 0'; } e.preventDefault(); } return; }
     if (!g.on) { if (Math.abs(dx) > Math.abs(dy) || dy < -4) { g = null; return; } if (dy > 10) g.on = true; else return; }
     e.preventDefault(); g.el.style.transition = 'none'; g.el.style.transform = 'translateY(' + Math.max(0, dy - 10) + 'px)'; }, { passive: false });
-  const end = e => { if (!g) return; const p = (e.changedTouches && e.changedTouches[0]) || {}, dx = (p.clientX || g.x0) - g.x0, dy = (p.clientY || g.y0) - g.y0, el = g.el, kind = g.kind, close = g.close, on = g.on; g = null; el.style.transform = ''; el.style.transition = '';
+  const end = e => { if (!g) return; const p = (e.changedTouches && e.changedTouches[0]) || {}, dx = (p.clientX || g.x0) - g.x0, dy = (p.clientY || g.y0) - g.y0, el = g.el, kind = g.kind, close = g.close, on = g.on; g = null; if (kind === 'sheet' && on && dy > 90) { el.style.transition = 'transform .22s ease-in'; el.style.transform = 'translateY(110%)'; setTimeout(() => { close(); setTimeout(() => { el.style.transform = ''; el.style.transition = ''; }, 320); }, 200); return; } /* weiter nach unten gleiten statt zurückzuspringen */ el.style.transform = ''; el.style.transition = ''; const tab = document.querySelector('#bedwrap .lbltog'); if (tab) { tab.style.translate = ''; tab.style.transition = ''; }
     if (kind === 'drawer') { if (dx < -60) { state.lblOpen = false; renderPlanDyn(); } return; }
     if (on && dy > 90) close(); };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
@@ -5072,8 +5198,10 @@ function fitTail(kies, lbls) {
 
 // ---------- Breite Beete am Handy: Mindestgröße, seitlich verschiebbar, Lagebalken darüber
 const BED_ROWZ = 45 / 44; // Reihe zeichnet sich mit 44 px, am Handy auf 45 px
-const BED_ZMIN = 0.62; // ca. 27 px je Reihe bzw. Feld: Bilder und Nummern bleiben lesbar
-function bedPanBar(kies) { const old = document.getElementById('bedpos'); if (!kies.classList.contains('bedpan') || !isMobile()) { if (old) old.remove(); return; }
+const BED_ZMIN = 0.62;
+const PAN_TOL = 1.15; // ist das Beet höchstens 15 % zu breit, wird es eingepasst statt verschiebbar // ca. 27 px je Reihe bzw. Feld: Bilder und Nummern bleiben lesbar
+function panHost(kies) { const vw = kies.closest('.vbedwrap'); return vw || kies; } // senkrechte Reihen: Beet und Namen scrollen gemeinsam, ohne Verzögerung
+function bedPanBar(kies0) { const kies = panHost(kies0), old = document.getElementById('bedpos'); if (kies.classList.contains('bedpan') && kies.scrollWidth <= kies.clientWidth + 4) kies.classList.remove('bedpan'); /* passt doch: kein Balken */ if (!kies.classList.contains('bedpan') || !isMobile()) { if (old) old.remove(); return; }
   const a = area(state.selArea), rows = (yearPlan() && yearPlan().rows[state.selArea]) || [], vert = !!kies.querySelector('.bedvert, .col[data-row]');
   let bar = old; if (!bar) { bar = document.createElement('div'); bar.id = 'bedpos'; bar.innerHTML = '<div class="bp-track" role="scrollbar" aria-label="Sichtbarer Teil des Beets"><div class="bp-mini"></div><div class="bp-win"></div></div><div class="bp-cap"><span class="bp-txt"></span><span class="bp-len"></span></div>' + (state.bedPanSeen ? '' : '<div class="bp-hint">← mit dem Finger verschieben →</div>'); kies.parentElement.insertBefore(bar, kies); }
   const n = vert ? rows.length : 0; bar.querySelector('.bp-mini').innerHTML = vert ? rows.map(r => '<i style="background:' + (TYPECOL[r.type] || '#6B4A2E') + '"></i>').join('') : '<i class="bp-row"></i>';
@@ -5082,10 +5210,23 @@ function bedPanBar(kies) { const old = document.getElementById('bedpos'); if (!k
     let txt = ''; if (vert) { const kr = kies.getBoundingClientRect(), seen = [...kies.querySelectorAll('.col[data-row]')].filter(c => { const r = c.getBoundingClientRect(); return r.right > kr.left + 6 && r.left < kr.right - 6; }).map(c => +c.dataset.row); if (seen.length) txt = rowWord(a) + ' ' + rowNo(a, Math.min(...seen)) + '–' + rowNo(a, Math.max(...seen)) + ' von ' + rows.length; }
     else { const L = a ? Math.max(a.w, a.h) : 0; txt = fm(Math.round(sl / sw * L * 10) / 10) + '–' + fm(Math.round((sl + cw) / sw * L * 10) / 10) + ' m'; }
     bar.querySelector('.bp-txt').textContent = txt; };
-  if (!kies.__bp) { kies.__bp = true; kies.addEventListener('scroll', () => { upd(); if (typeof alignVLabels === 'function' && document.querySelector('.vlabrow')) alignVLabels(); if (!state.bedPanSeen && kies.scrollLeft > 20) { state.bedPanSeen = true; save(); const h = document.querySelector('#bedpos .bp-hint'); if (h) h.remove(); } }, { passive: true }); }
+  if (!kies.__bp) { kies.__bp = true; kies.addEventListener('scroll', () => { upd(); if (!state.bedPanSeen && kies.scrollLeft > 20) { state.bedPanSeen = true; save(); const h = document.querySelector('#bedpos .bp-hint'); if (h) h.remove(); } }, { passive: true }); }
   const tr = bar.querySelector('.bp-track'); if (!tr.__bp) { tr.__bp = true; let dn = false; const go = x => { const r = tr.getBoundingClientRect(), f = Math.max(0, Math.min(1, (x - r.left) / r.width)); kies.scrollLeft = f * kies.scrollWidth - kies.clientWidth / 2; };
     tr.addEventListener('pointerdown', e => { dn = true; try { tr.setPointerCapture(e.pointerId); } catch (x) { } go(e.clientX); e.preventDefault(); }); tr.addEventListener('pointermove', e => { if (dn) go(e.clientX); }); ['pointerup', 'pointercancel'].forEach(ev => tr.addEventListener(ev, () => { dn = false; })); }
   requestAnimationFrame(upd); }
+
+// Blatt erst hinausgleiten lassen, dann den Zustand ändern: sonst zeigt das Blatt beim Schließen kurz anderen Inhalt
+function closePlanSheet() { const pd = document.getElementById('paneldyn'); if (pd) pd.classList.remove('open'); if (document.body.dataset) document.body.dataset.msheet = ''; const ov = document.getElementById('psheetov'); if (ov) ov.remove();
+  clearTimeout(closePlanSheet.t); closePlanSheet.t = setTimeout(() => { state.mSheet = null; if (state.houseSel) { state.houseSel = null; renderPlanDyn(); } else planMobilePost(); }, 280); }
+
+// Felder und Dauerkulturen am Handy: Kacheln mindestens 45 px, Pflanzen im Dauerkultur-Beet mindestens 32 px; sonst seitlich verschiebbar
+function fieldMinSize(kies, inner) { if (!kies.classList.contains('hkies') || !inner) return;
+  if (kies.classList.contains('krk')) { const fm = kies.querySelector('.fmap'), fr = [...kies.querySelectorAll('.kframe')].map(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height); }).filter(x => x > 0); if (!fm || !fr.length) return;
+    const mn = Math.min(...fr); if (mn >= 31.5) return; const w = Math.min(3200, fm.offsetWidth * 32 / mn); if (w <= kies.clientWidth * PAN_TOL) return; /* knapp zu breit: lieber minimal kleiner als verschiebbar */ fm.style.width = w + 'px'; fm.style.minWidth = w + 'px'; kies.style.width = ''; kies.classList.add('bedpan'); return; }
+  const rs = [...kies.querySelectorAll('.ftile')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0), ts = rs.map(r => Math.min(r.width, r.height)); if (!ts.length) return;
+  // lange waagerechte Reihen (Aufteilung »Reihen«): wie im Mischkultur-Beet in die Breite, nur die Höhe wächst auf 45 px je Reihe
+  if (rs.every(r => r.width > r.height * 2)) { const mh = Math.min(...rs.map(r => r.height)); if (mh >= 44.5) return; const fm = kies.querySelector('.fmap'); if (!fm) return; const ar = (fm.style.aspectRatio || getComputedStyle(fm).aspectRatio || '').split('/').map(Number); if (ar.length === 2 && ar[0] > 0 && ar[1] > 0) fm.style.aspectRatio = ar[0] + ' / ' + (ar[1] * 45 / mh).toFixed(2); return; }
+  const mn = Math.min(...ts); if (mn >= 44.5) return; const z0 = parseFloat(inner.style.zoom) || 1, z = Math.min(4, z0 * 45 / mn); if (z / z0 <= PAN_TOL) return; inner.style.zoom = z.toFixed(3); inner.style.setProperty('--fz', (1 / z).toFixed(3)); kies.classList.add('bedpan'); if (planMobilePost.fit) { planMobilePost.fit.z = z; planMobilePost.fit.pan = true; } }
 const PK_X = 94, PK_Y = 14; // Lage des Tütchenstapels in Prozent des Bodens
 const KOMMODE_H = 0.9; // Höhe der Kommode in Metern
 // ---------- Haus betreten: Raumplan mit Dielenboden und Kommode als Saatgut-Lager
@@ -5970,7 +6111,7 @@ function popHtmlBase() {
   const num = (lbl, g, step, min, val, aria) => { const L = LBL[lbl] || lbl; return '<div class="pnum pstep"><span class="pl">' + L + '</span><button class="stp" data-a="gstep" data-d="-1" aria-label="' + L + ' verringern">−</button><input data-g="' + g + '" data-num="1" type="text" inputmode="decimal" autocomplete="off" step="' + step + '"' + (min !== null ? ' min="' + min + '"' : '') + ' value="' + String(val).replace('.', ',') + '" aria-label="' + (aria || L) + '"><button class="stp" data-a="gstep" data-d="1" aria-label="' + L + ' vergrößern">+</button></div>'; };
   const name = v => '<input class="pname" data-g="name" value="' + esc(v) + '" aria-label="Name">';
   if (se.t === 'area') { head = name(el.name) + (el.type === 'misch' ? '' : ''); fields = num('B', 'w', 0.1, 0.5, r1(el.w)) + num('T', 'h', 0.1, 0.5, r1(el.h)) + num('↻', 'rot', 5, null, Math.round(el.rot || 0), 'Drehung in Grad'); }
-  if (se.t === 'obj') { head = name(el.name || OBJ_TYPES[el.type]); fields = (el.type === 'baum' ? num('Ø', 'd', 0.1, 1, el.d || 5) : num('B', 'w', 0.1, 0.3, r1(el.w)) + num('T', 'h', 0.1, 0.3, r1(el.h))) + num('Höhe', 'height', 0.5, 0.5, el.height || 2) + (el.type !== 'baum' ? num('↻', 'rot', 5, null, Math.round(el.rot || 0), 'Drehung in Grad') : '') + (el.type === 'haus' || el.type === 'schuppen' ? '<button class="pbtn" data-a="texrot" title="Richtung der Dachtextur um 90° weiterdrehen">Textur ↻ ' + (el.texRot || 0) + '°</button>' + '<label class="chk"><input type="checkbox" data-c="ridge"' + (el.ridge !== false ? ' checked' : '') + '> First</label>' : ''); }
+  if (se.t === 'obj') { head = name(el.name || OBJ_TYPES[el.type]); fields = (el.type === 'baum' ? num('Ø', 'd', 0.1, 1, el.d || 5) : num('B', 'w', 0.1, 0.3, r1(el.w)) + num('T', 'h', 0.1, 0.3, r1(el.h))) + num('Höhe', 'height', 0.5, 0.5, el.height || 2) + (el.type !== 'baum' ? num('↻', 'rot', 5, null, Math.round(el.rot || 0), 'Drehung in Grad') : '') + (el.type === 'haus' || el.type === 'schuppen' ? '<div class="pmrow"><button class="pbtn" data-a="texrot" title="Richtung der Dachtextur um 90° weiterdrehen">Textur ↻ ' + (el.texRot || 0) + '°</button>' + '<label class="chk"><input type="checkbox" data-c="ridge"' + (el.ridge !== false ? ' checked' : '') + '> First</label></div>' : ''); }
   const delV = '<button class="pbtn" data-a="pathdelv"' + (!el.pts || el.pts.length <= 2 || state.pathV === undefined || state.pathV === null ? ' disabled' : '') + ' title="Gewählten Eckpunkt entfernen">Punkt entfernen</button>';
   if (se.t === 'path') { const kd = el.kind || 'weg'; head = name(el.name || PATHDEF[kd].name); const radP = lineRadii(el, el.bw || PATHDEF[kd].bw, PATHDEF[kd]); fields = num('Länge', 'plen', 0.1, 0.3, r1(pathLen(el))) + num('Breite', 'bw', 0.05, 0.1, r1(el.bw || PATHDEF[kd].bw)) + num('Ecken r', 'cornerR', 0.05, null, r1(radP[0])) + num('Enden r', 'endR', 0.05, null, r1(radP[1])) + (kd !== 'weg' ? num('Höhe', 'height', 0.1, 0.2, r1(el.height || PATHDEF[kd].h)) : '') + delV; }
   else if (se.t === 'item' && PILL[el.k] && el.pts) { head = '<strong class="pttl">' + esc(short(el.k)) + '</strong>'; const radIt = lineRadii(el, el.d || PILL[el.k].d, { join: 'round', cap: 'round' }); fields = num('Länge', 'plen', 0.1, 0.3, r1(polyLen(el.pts))) + num('Breite', 'd', 0.1, 0.2, r1(el.d || PILL[el.k].d)) + num('Ecken r', 'cornerR', 0.05, null, r1(radIt[0])) + num('Enden r', 'endR', 0.05, null, r1(radIt[1])) + num('Höhe', 'height', 0.1, 0.2, r1(el.height || PILL[el.k].h)) + delV; }
@@ -6037,7 +6178,7 @@ function gardenEditor(withSite) {
     plantGroups() + '</div></div>' : '';
   const mob = typeof isMobile === 'function' && isMobile();
   const mrow = mob ? '<div class="mgrow"><button class="btn small ghost" data-a="gzoom" data-d="0">Einpassen</button><details class="mdd mshade"' + (state.mShadeOpen ? ' open' : '') + '><summary class="btn small ghost">Schatten <span class="tri" aria-hidden="true"></span></summary><div class="mddbox">' + shadeControls() + '</div></details><details class="mdd mlegend"><summary class="btn small ghost">Legende <span class="tri" aria-hidden="true"></span></summary><div class="mddbox">' + gardenLegend().replace(/^<details[^>]*>/, '<div class="glegend">').replace(/<summary>[\s\S]*?<\/summary>/, '').replace(/<\/details>$/, '</div>') + '</div></details></div>' : '';
-  return baseSettings(withSite) + '<div class="editor">' + (mob ? mrow : '<p class="sub ehint">' + hint + '</p>') +
+  return baseSettings(withSite) + (state.gEdit ? '' : weekCardHtml()) + '<div class="editor">' + (mob ? mrow : '<p class="sub ehint">' + hint + '</p>') +
     (mob ? '' : '<div class="ezoom"><button class="iconbtn" data-a="gzoom" data-d="-1" aria-label="Verkleinern">−</button><span class="sub">' + Math.round((state.gzoom || 1) * 100) + ' %</span><button class="iconbtn" data-a="gzoom" data-d="1" aria-label="Vergrößern">+</button><button class="btn small ghost" data-a="gzoom" data-d="0">Einpassen</button></div>' + shadeControls()) +
     '<div class="ecanvas bleed">' + (state.gEdit ? '<div class="gbar editbar" role="toolbar" aria-label="Garten bearbeiten"><div class="undowrap"><button class="undobtn" data-a="undo"' + (undoStack.length ? '' : ' disabled') + ' title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="undobtn" data-a="redo"' + (redoStack.length ? '' : ' disabled') + ' title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div><button class="btn gdone" data-a="' + (state.tool !== 'select' || pathDraft ? 'tooldone' : 'geditdone') + '">' + (state.tool !== 'select' || pathDraft ? 'Werkzeug fertig' : 'Fertig') + '</button><div class="gbar-right"><button class="multibtn' + (state.multiMode ? ' on' : '') + '" data-a="multimode" aria-pressed="' + !!state.multiMode + '" title="Mehrfachauswahl: Elemente nacheinander antippen oder Rahmen aufziehen" aria-label="Mehrfachauswahl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2" stroke-dasharray="3 2"/></svg></button><div class="snapwrap">' + snapRow() + '</div><div class="toolwrap' + (selSet().length && !pathDraft && state.tool === 'select' ? ' hidesel' : '') + '" id="toolwrap"><button class="toolbtn" data-a="toolpanel" aria-expanded="' + !!state.toolOpen + '" aria-label="Werkzeuge, aktiv: ' + esc(cur) + '" title="Werkzeuge (aktiv: ' + esc(cur) + ')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' + panel + '</div></div><div class="compasswrap" data-compass="1" title="Ziehen, um die Nordrichtung zu drehen" aria-label="Kompass, Norden ' + state.garden.north + ' Grad">' + compassSvg() + '</div></div>' : '<div class="gbar viewbar" role="toolbar" aria-label="Garten"><button class="btn ghost geditbtn" data-a="gedit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Bearbeiten</button><div class="compasswrap" data-compass="1" title="Ziehen, um die Nordrichtung zu drehen" aria-label="Kompass, Norden ' + state.garden.north + ' Grad">' + compassSvg() + '</div></div>') + '<div class="svgwrap">' + gardenSVG({ editable: true }) + '</div><div id="gpopwrap">' + popHtml() + '</div></div>' + (mob ? '' : '<div class="legendcard">' + gardenLegend() + '</div>') + '</div>';
 }
@@ -6050,7 +6191,7 @@ function snapPanelHtml() { return (state.snapOpen ? '<div class="snaprow" role="
     [['plot', 'Grundstücksrand'], ['areas', 'Flächen und Bauten'], ['center', 'Flächenmitte'], ['plants', 'Bäume und Pflanzen'], ['lines', 'Wege, Mauern, Hecken']].map(o => '<label class="chk"><input type="checkbox" data-c="snapopt" data-k="' + o[0] + '"' + (snapOn(o[0]) ? ' checked' : '') + '> ' + o[1] + '</label>').join('') + '</div>' : ''); }
 function renderSnapPop() { let d = document.getElementById('snappop'); if (!state.snapOpen || !state.gEdit || state.view !== 'garten') { if (d) d.remove(); return; }
   if (!d) { d = document.createElement('div'); d.id = 'snappop'; document.body.appendChild(d); } d.innerHTML = snapPanelHtml();
-  const pop = document.querySelector('#gpopwrap .gpop'), bar = document.querySelector('.gbar.editbar'), ref = pop && pop.getClientRects().length ? pop.getBoundingClientRect().top : bar ? bar.getBoundingClientRect().top : window.innerHeight - 70;
+  const pop = document.querySelector('#gpopwrap .gpop'), bar = document.querySelector('.gbar.editbar'), dn = document.querySelector('.gbar.editbar > .gdone'), dnr = dn && dn.getClientRects().length ? dn.getBoundingClientRect() : null, ref = pop && pop.getClientRects().length ? pop.getBoundingClientRect().top : dnr && dnr.height ? dnr.top : bar ? bar.getBoundingClientRect().top : window.innerHeight - 70; // über »Fertig«, damit es antippbar bleibt
   d.style.bottom = Math.max(70, Math.round(window.innerHeight - ref + 8)) + 'px'; }
 function compassSvg() { const nr = state.garden.north; return '<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><circle r="1.05" fill="#FBF8EE" stroke="#5A4426" stroke-width="0.05"/><g transform="rotate(' + nr + ')"><path d="M0 -0.95 L0.28 0 L-0.28 0 Z" fill="#C8402F"/><path d="M0 0.95 L0.28 0 L-0.28 0 Z" fill="#B8AE94"/>' + [['N', 0, -0.55], ['O', 0.66, 0.12], ['S', 0, 0.8], ['W', -0.66, 0.12]].map(c => '<text x="' + c[1] + '" y="' + c[2] + '" text-anchor="middle" class="glabel dark cmp" transform="rotate(' + (-nr) + ' ' + c[1] + ' ' + (c[2] - 0.12) + ')">' + c[0] + '</text>').join('') + '</g></svg>'; }
 function updateUndo() { const u = document.querySelector('[data-a="undo"]'), r = document.querySelector('[data-a="redo"]'); if (u) u.disabled = !undoStack.length; if (r) r.disabled = !redoStack.length; }
@@ -6390,7 +6531,9 @@ document.addEventListener('click', e => {
   else if (a === 'addbestand') addBestand(+el.dataset.i);
   else if (a === 'replan' && (yearPlan() || {}).bestand) { return; }
   else if (a === 'replan' && !(state.wishChanged || state.planStale)) { return; } // nichts geändert: Neuverteilen ergäbe dieselbe Belegung
-  else if (a === 'replan') { if (state.noGD) Object.keys(state.noGD).forEach(k => { if (k.indexOf(state.year + '|') === 0) delete state.noGD[k]; }); /* Neuverteilen setzt auch von Hand entfernte Gründüngung wieder */ const sig = () => JSON.stringify(Object.values((yearPlan() || {}).rows || {}).map(rs => rs.map(r => r.p.map(p => p.k + '@' + p.s).join('+')))), before = sig();
+  else if (a === 'replan') { const pv = state.tour && state.tour.status === 'active' && state.tour.cur === 'verteilen' ? null : replanPreview(); /* im Einsteiger-Schritt direkt verteilen */ if (!pv) { el.dataset.a = 'replango'; el.click(); el.dataset.a = 'replan'; return; }
+    ask(pv, 'Übernehmen', () => { const b = document.createElement('button'); b.dataset.a = 'replango'; b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); }, 'Abbrechen'); const ab = document.querySelector('#askbox .askbox'); if (ab) ab.classList.add('preview'); }
+  else if (a === 'replango') { if (state.noGD) Object.keys(state.noGD).forEach(k => { if (k.indexOf(state.year + '|') === 0) delete state.noGD[k]; }); /* Neuverteilen setzt auch von Hand entfernte Gründüngung wieder */ const sig = () => JSON.stringify(Object.values((yearPlan() || {}).rows || {}).map(rs => rs.map(r => r.p.map(p => p.k + '@' + p.s).join('+')))), before = sig();
     const u0 = undoStack.length, snap0 = lastSnap; buildPlan(state.year, true); state.planStale = false; state.view = state.view === 'garten' ? 'plan' : state.view; state.t = fullestDay(); render();
     if (sig() === before) { saveNow(); undoStack.length = Math.min(undoStack.length, u0); lastSnap = gardenSnap(); if (typeof updateUndo === 'function') updateUndo(); } // nichts geändert: kein Schritt zum Zurücknehmen
     let free = 0, gd = 0; Object.keys((yearPlan() || {}).rows || {}).forEach(id => { const ar = area(id); if (!ar || !isPlant(ar) && !isFieldArea(ar)) return; yearPlan().rows[id].forEach(r => { if (r.plantable === false || r.p.some(p => !p.sys && !p.walk)) return; if (r.p.some(p => p.sys)) gd++; else free++; }); });
@@ -6462,6 +6605,15 @@ document.addEventListener('click', e => {
   else if (a === 'katgoto') { const x = plantSpots(el.dataset.k)[+el.dataset.n]; if (!x) return; leaveArea(); state.katDetail = null;
     if (x.t === 'item' && !x.aid) { state.view = 'garten'; render(); setSel(['item:' + x.id]); rerenderEditor(); return; }
     state.view = 'plan'; state.houseId = null; state.selArea = x.aid; render(); if (x.t === 'bed') { state.selRow = x.i; state.t = Math.round((x.s + x.e) / 2); if (isMobile()) state.mSheet = 'row'; } save(); render(); window.scrollTo(0, 0); } // aus dem Katalog an die Stelle im Garten springen
+  else if (a === 'fldhl') { state.fldHl = state.fldHl === el.dataset.v ? null : el.dataset.v; renderPlanDyn.key = null; renderPlanDyn(); }
+  else if (a === 'weekcard') { state.uiWeek = !state.uiWeek; save(); render(); }
+  else if (a === 'weekcal') { leaveArea(); state.view = 'kalender'; state.calView = 'Woche'; state.calViewUser = true; state.week = null; render(); }
+  else if (a === 'weekgo') { const w = (el.dataset.w || '').split(';')[0], ar = state.areas.filter(x => w.indexOf(x.name) === 0).sort((x, y) => y.name.length - x.name.length)[0];
+    if (!ar) { leaveArea(); state.view = 'kalender'; state.calView = 'Woche'; render(); return; } const rows = (yearPlan() && yearPlan().rows[ar.id]) || [], rest = w.slice(ar.name.length), i = rows.findIndex((r, j) => new RegExp('\\b' + String(rowNo(ar, j)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(rest));
+    leaveArea(); state.view = 'plan'; state.houseId = null; state.selArea = ar.id; render(); if (i >= 0) { state.selRow = i; if (isMobile()) state.mSheet = 'row'; } save(); render(); }
+  else if (a === 'pack') { const pk = PACKS[+el.dataset.v]; if (!pk) return; const neu = pk[2].filter(k => !wished(k)), da = pk[2].length - neu.length;
+    if (!neu.length) { ask('»' + pk[1] + '«: Alle ' + pk[2].length + ' Kulturen sind schon in deiner Auswahl.', null, null, 'OK'); return; }
+    ask('»' + pk[1] + '«\n\n' + neu.map(short).join(', ') + '\n\n' + neu.length + (neu.length === 1 ? ' Kultur kommt' : ' Kulturen kommen') + ' in deine Auswahl' + (da ? ', ' + da + ' ' + (da === 1 ? 'ist' : 'sind') + ' schon dabei' : '') + '. Mit »Plan neu verteilen« kommen sie ins Beet.', 'Hinzufügen', () => { neu.forEach(k => state.wish.push({ k, prio: 2 })); state.wishChanged = true; save(); render(); if (typeof planToast === 'function') planToast(neu.length + (neu.length === 1 ? ' Kultur' : ' Kulturen') + ' hinzugefügt.'); }); const ab = document.querySelector('#askbox .askbox'); if (ab) ab.classList.add('preview'); }
   else if (a === 'bksnooze') { state.bkSnooze = new Date().toISOString(); save(); render(); }
   else if (a === 'rescuedl') { try { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([RESCUE], { type: 'text/plain' })); a2.download = 'groeoenkram-rohdaten-' + new Date().toISOString().slice(0, 10) + '.txt'; document.body.appendChild(a2); a2.click(); a2.remove(); } catch (e) { } }
   else if (a === 'rescuenew') { ask('Wirklich neu beginnen? Die unlesbaren Daten werden dann ersetzt. Hast du die Rohdaten gesichert?', 'Neu beginnen', () => { RESCUE = null; state = defaults(); save(); render(); }); }
@@ -6581,7 +6733,8 @@ document.addEventListener('change', e => {
   if (t.dataset.c === 'katonly') { state.katOnly = t.checked; save(); render(); }
   if (t.dataset.c === 'gardensel') { const v = t.value; if (v === '__new') { t.value = state.gid; ask('Weiteren Garten anlegen: als Kopie von »' + state.garden.name + '« (z. B. um ein anderes Layout auszuprobieren) oder leer?', 'Als Kopie', () => newGarden(true), 'Abbrechen', 'Leer', () => newGarden(false)); } else switchGarden(v); return; }
   if (t.dataset.c === 'calideal') { state.calIdeal = t.checked; save(); render(); }
-  if (t.dataset.c === 'donecb') { const id = state.year + ':' + t.dataset.id; if (t.checked) { const d = new Date(); state.done[id] = d.getDate() + '.' + (d.getMonth() + 1) + '.'; } else delete state.done[id]; save(); render(); }
+  if (t.dataset.c === 'remind') { remindEnable(t.checked); return; }
+  if (t.dataset.c === 'donecb') { const id = (t.dataset.y || state.year) + ':' + t.dataset.id; if (t.checked) { const d = new Date(); state.done[id] = d.getDate() + '.' + (d.getMonth() + 1) + '.'; } else delete state.done[id]; save(); render(); }
   if (t.dataset.c === 'clearsel') { state.clearSel = Object.assign({ auto: true }, state.clearSel || {}); state.clearSel[t.dataset.v] = t.checked; save(); const dd = t.closest('.cleardd'); const btn = dd && dd.querySelector('[data-a=clearsel]'); if (btn) btn.disabled = !(state.clearSel.auto || state.clearSel.pinned || state.clearSel.perennial); }
   if (t.dataset.c === 'kaddk') { state.kAddK = t.value || null; save(); renderPlanDyn(); }
   if (t.dataset.c === 'wishmust') { const w = state.wish.find(x => x.k === t.dataset.k); if (w) { w.prio = t.checked ? 1 : 2; state.wishChanged = true; save(); render(); } }
@@ -6653,7 +6806,7 @@ function boxSnap(b, ex) {
   const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
   c.cxs.forEach(X => { const d = X - mx; if (Math.abs(d) < thr && (bx === null || Math.abs(d) < Math.abs(bx))) { bx = d; gx = X; } });
   c.cys.forEach(Y => { const d = Y - my; if (Math.abs(d) < thr && (by === null || Math.abs(d) < Math.abs(by))) { by = d; gy = Y; } });
-  snapGuides = []; if (gx !== null) snapGuides.push(['x', gx]); if (gy !== null) snapGuides.push(['y', gy]);
+  snapGuides = []; if (gx !== null) snapGuides.push(['x', gx]); if (gy !== null) snapGuides.push(['y', gy]); snapBuzz();
   return [bx || 0, by || 0];
 }
 let centerGuides = [];
@@ -6662,7 +6815,7 @@ function edgeSnap(el) {
   let bx = null, gx = null; c.xs.forEach(X => [b.x0, b.x1].forEach(E => { const d = X - E; if (Math.abs(d) < thr && (bx === null || Math.abs(d) < Math.abs(bx))) { bx = d; gx = X; } }));
   let by = null, gy = null; c.ys.forEach(Y => [b.y0, b.y1].forEach(E => { const d = Y - E; if (Math.abs(d) < thr && (by === null || Math.abs(d) < Math.abs(by))) { by = d; gy = Y; } }));
   if (bx !== null) el.x = r1(el.x + bx); if (by !== null) el.y = r1(el.y + by);
-  snapGuides = []; if (gx !== null) snapGuides.push(['x', gx]); if (gy !== null) snapGuides.push(['y', gy]);
+  snapGuides = []; if (gx !== null) snapGuides.push(['x', gx]); if (gy !== null) snapGuides.push(['y', gy]); snapBuzz();
 }
 function startGroupDrag(p) {
   const members = selSet().map(getEl).filter(x => x && x.el && !x.el.locked);
@@ -6863,7 +7016,7 @@ if (NEWS_SHOW && !FRESH) setTimeout(() => { if (state.tour && state.tour.status 
   const vs = newsSince(NEWS_SHOW); if (!vs.length) return; d.innerHTML = '<div class="askbox newsbox"><h2>Neu in Version ' + esc(APP_VERSION) + '</h2>' + vs.map((v, i) => (vs.length > 1 ? '<h3>' + (i ? 'Version ' + esc(v) : 'Diese Version') + '</h3>' : '') + '<ul>' + NEWS[v].map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>').join('') + '<div class="row"><button class="btn" data-a="askno">Verstanden</button></div></div>';
   document.body.appendChild(d); }, 1400);
 // Startbildschirm etwa 1 s ab Seitenstart zeigen, dann ausblenden und entfernen
-(function () { const sp = document.getElementById('splash'); if (!sp) return; const t0 = (performance && performance.now) ? performance.now() : 0, wait = Math.max(150, 1800 - t0);
+(function () { const sp = document.getElementById('splash'); if (!sp) return; const show = () => sp.classList.add('ready'); try { (document.fonts && document.fonts.load ? document.fonts.load('700 34px "Bricolage Grotesque"') : Promise.resolve()).then(show, show); } catch (e) { show(); } setTimeout(show, 700); /* spätestens dann */ const t0 = (performance && performance.now) ? performance.now() : 0, wait = Math.max(150, 2500 - t0);
   setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 350); }, wait); })();
 cloudInit();
 
@@ -6912,7 +7065,7 @@ document.addEventListener('click', e => { if (Date.now() - fdragEnd < 300 && e.t
 // Flächenauswahl in der Anbauliste: Klick daneben schließt sie; die Auswahl ist bereits gespeichert
 document.addEventListener('pointerdown', e => {
   const open = document.querySelectorAll('details.wheredd[open]'); if (!open.length) return;
-  open.forEach(d => { if (!d.contains(e.target)) { d.open = false; state.openWhere = null; if (state.whereDirty) { state.whereDirty = false; buildPlan(state.year, true); setTimeout(render, 0); } save(); } }); // Auswahl sofort im Plan anwenden
+  open.forEach(d => { if (!d.contains(e.target)) { d.open = false; state.openWhere = null; if (state.whereDirty) { state.whereDirty = false; whereApplyLater(); } save(); } }); // Auswahl im Plan anwenden, aber erst nach dem Klick: der angetippte Knopf (z. B. ✕) wirkt sofort
 }, true);
 
 
@@ -7060,7 +7213,7 @@ function planToast(msg) { let t = document.getElementById('plantoast'); if (!t) 
   t.onclick = () => { clearTimeout(planToast.tm); t.classList.remove('on'); }; }
 
 // Beim Verlassen eines Bereichs (Reiter, Beet, Haus) schließen sich alle Menüs und Blätter
-function leaveArea() { Object.assign(state, { gEdit: false, uiMasse: state.uiMasse, uiBed: false, uiLegend: false, mShadeOpen: false, toolOpen: false, calFilterOpen: false, katFilterOpen: false, mSheet: '', houseSel: null, katDetail: null, settingsOpen: false, selRow: null, selP: null, selStrip: null, selItemK: null, calSel: null, calPanel: null, gsel: null });
+function leaveArea() { Object.assign(state, { gEdit: false, fldHl: null, uiMasse: state.uiMasse, uiBed: false, uiLegend: false, mShadeOpen: false, toolOpen: false, calFilterOpen: false, katFilterOpen: false, mSheet: '', houseSel: null, katDetail: null, settingsOpen: false, selRow: null, selP: null, selStrip: null, selItemK: null, calSel: null, calPanel: null, gsel: null });
   if (typeof setSel === 'function') try { setSel([]); } catch (e) { } if (typeof pathDraft !== 'undefined') pathDraft = null; document.querySelectorAll('details[open].mdd, details[open].calfilter, details[open].cleardd').forEach(d => d.removeAttribute('open')); }
 // Tag im Jahr, an dem möglichst viele Kulturen des Plans zugleich im Beet stehen (im gewählten Beet, sonst im ganzen Garten)
 function fullestDay() { const yp = yearPlan(); if (!yp) return state.t; const ids = state.view === 'plan' && state.selArea && yp.rows[state.selArea] ? [state.selArea] : Object.keys(yp.rows);
@@ -7074,8 +7227,8 @@ function fullestDay() { const yp = yearPlan(); if (!yp) return state.t; const id
   ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, wake, { passive: true, capture: true })); wake(); })();
 
 // Bildschirmtastatur im Beet-Blatt: nur die Zeile des bearbeiteten Feldes bleibt sichtbar, darüber bleibt der Garten frei
-document.addEventListener('focusin', e => { const t = e.target, pop = t && t.closest && t.closest('#gpopwrap .gpop'); if (!pop || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return; pop.querySelectorAll('.kbfocus').forEach(x => x.classList.remove('kbfocus')); const row = t.closest('.pstep, .pnamerow, .prow'); if (row) row.classList.add('kbfocus'); pop.classList.add('kbmode'); });
-document.addEventListener('focusout', e => { const pop = e.target && e.target.closest && e.target.closest('#gpopwrap .gpop'); if (!pop) return; setTimeout(() => { const ae = document.activeElement; if (!(ae && pop.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) { pop.classList.remove('kbmode'); pop.querySelectorAll('.kbfocus').forEach(x => x.classList.remove('kbfocus')); } }, 50); });
+document.addEventListener('focusin', e => { const t = e.target, pop = t && t.closest && t.closest('#gpopwrap .gpop'); if (!pop || !/^(INPUT|TEXTAREA)$/.test(t.tagName) || /^(checkbox|radio|range|button)$/.test(t.type)) return; /* nur Felder mit Bildschirmtastatur */ pop.querySelectorAll('.kbfocus').forEach(x => x.classList.remove('kbfocus')); const row = t.closest('.pstep, .pnamerow, .prow'); if (row) row.classList.add('kbfocus'); pop.classList.add('kbmode'); });
+document.addEventListener('focusout', e => { const pop = e.target && e.target.closest && e.target.closest('#gpopwrap .gpop'); if (!pop) return; setTimeout(() => { const ae = document.activeElement; if (!(ae && pop.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && !/^(checkbox|radio|range|button)$/.test(ae.type))) { pop.classList.remove('kbmode'); pop.querySelectorAll('.kbfocus').forEach(x => x.classList.remove('kbfocus')); } }, 50); });
 
 // ---------- Zurück-Taste und Zurück-Geste (Android, iPhone): erst Offenes schließen, dann erst die App verlassen
 function uiTop() {
@@ -7102,6 +7255,58 @@ document.addEventListener('pointerup', () => setTimeout(uiGuard, 0), true);
 function iosNoteHtml() { const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), standalone = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   if (!ios || standalone || (state.iosNoteUntil && Date.now() < state.iosNoteUntil)) return '';
   return '<div class="iosnote" role="note"><div><strong>Leg Gröönkram auf den Home-Bildschirm</strong>Safari löscht sonst gespeicherte Daten, wenn die Seite 7 Tage nicht geöffnet wurde. So geht es: Teilen-Symbol, dann »Zum Home-Bildschirm«.</div><button class="btn small ghost" data-a="iosnote">Später</button></div>'; }
+
+// Erst neu planen und zeichnen, wenn der Klick, der das Menü geschlossen hat, ausgeführt ist; sonst würde der Knopf unter dem Finger ersetzt
+function whereApplyLater() { let done = false; const run = () => { if (done) return; done = true; document.removeEventListener('click', onClick); buildPlan(state.year, true); render(); };
+  const onClick = () => setTimeout(run, 0); document.addEventListener('click', onClick); setTimeout(run, 600); }
+
+// ---------- Fachbegriffe erklären, wo sie auftauchen: Tipp auf den unterstrichenen Begriff öffnet zwei Sätze vom Wurm
+const GLOSS = {
+  'Hauptreihe': 'A-Reihen sind die Hauptreihen im Mischkultur-Beet. Hier stehen die großen, lange wachsenden Kulturen wie Tomaten, Kohl oder Bohnen.',
+  'Mittelreihe': 'B-Reihen sind die Mittelreihen. Hier wachsen mittelgroße Kulturen wie Möhren, Zwiebeln oder Rote Bete.',
+  'Kurzzeitreihe': 'C-Reihen sind Kurzzeitreihen mit Spinat, Salat oder Radieschen. Sie beschatten den Boden und sind schnell wieder frei.',
+  'Dauerreihe': 'Eine Dauerreihe bleibt mehrere Jahre liegen, etwa für Erdbeeren. Sie rollt nicht mit den anderen Reihen weiter.',
+  'Flächenkompost': 'Flächenkompost ist eine Mulchschicht aus Grünschnitt oder Kompost zwischen den Reihen. Sie hält den Boden feucht und wird im nächsten Jahr zur neuen Reihe.',
+  'Gründüngung': 'Gründüngung sind Pflanzen wie Phacelia oder Senf, die Lücken füllen. Sie lockern den Boden, halten Unkraut fern und werden später untergehackt.',
+  'Mitsaat': 'Mitsaat heißt, eine zweite Kultur zwischen die Hauptkultur zu säen, etwa Radieschen zu Möhren. Beide teilen sich den Platz.',
+  'Mischkultur': 'In Mischkultur stehen verschiedene Kulturen nebeneinander, die sich gut vertragen. Das macht Schädlingen das Leben schwer und nutzt den Boden besser.',
+  'Fruchtfolge': 'Fruchtfolge heißt, verwandte Kulturen nicht jedes Jahr an dieselbe Stelle zu setzen. So bleiben Boden und Pflanzen gesund.',
+  'Voranzucht': 'Bei der Voranzucht säst du drinnen auf der Fensterbank und pflanzt die jungen Pflanzen später ins Beet. So bekommen wärmeliebende Kulturen einen Vorsprung.',
+  'Direktsaat': 'Direktsaat heißt, die Samen gleich ins Beet zu säen. Das klappt bei allem, was schnell keimt und robust ist.',
+  'Vorkultur': 'Eine Vorkultur steht im Frühjahr kurz im Beet, bevor die Hauptkultur kommt, etwa Radieschen vor Tomaten.',
+  'Nachkultur': 'Eine Nachkultur kommt ins Beet, wenn die Hauptkultur geerntet ist, etwa Feldsalat nach Bohnen.',
+  'Spätfrost': 'Spätfrost sind Nachtfröste im Frühjahr, oft bis Mitte Mai. Frostempfindliche Pflanzen kommen erst danach ins Freie.',
+  'Abhärten': 'Abhärten heißt, vorgezogene Pflanzen ein bis zwei Wochen lang stundenweise ins Freie zu stellen. So gewöhnen sie sich an Sonne und Wind.',
+  'Pikieren': 'Pikieren heißt, dicht gesäte Sämlinge einzeln in eigene Töpfe umzusetzen. Dann haben sie Platz zum Wachsen.',
+  'Vereinzeln': 'Vereinzeln heißt, zu dicht stehende Keimlinge herauszuziehen, bis der richtige Abstand bleibt.',
+  'Ausgeizen': 'Ausgeizen heißt, die Seitentriebe in den Blattachseln von Tomaten auszubrechen. Dann steckt die Pflanze ihre Kraft in die Früchte.',
+  'Anhäufeln': 'Anhäufeln heißt, Erde um den Stängel anzuhäufen. Das gibt Halt und fördert neue Wurzeln, etwa bei Kartoffeln oder Lauch.',
+  'Starkzehrer': 'Starkzehrer brauchen viele Nährstoffe, etwa Kohl, Tomaten oder Kürbis. Sie kommen auf gut gedüngten Boden.',
+  'Schwachzehrer': 'Schwachzehrer kommen mit wenig Nährstoffen aus, etwa Salat, Radieschen oder Kräuter.'
+};
+(function () { const ROOTS = '#paneldyn, .modal .mbox, .weekbox, .calwrap aside, #gpopwrap'; let busy = false, tmr = null;
+  const RX = new RegExp('(' + Object.keys(GLOSS).join('|') + ')', 'g');
+  const scan = () => { tmr = null; if (busy) return; busy = true; try { document.querySelectorAll(ROOTS).forEach(root => { const seen = new Set([...root.querySelectorAll('[data-gl]')].map(e => e.dataset.gl)); const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && !n.parentElement.closest('[data-gl], input, textarea, select, option, script, style, svg, h1, .sr') && RX.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT }); const nodes = []; let n; while ((n = tw.nextNode())) nodes.push(n);
+      nodes.forEach(node => { RX.lastIndex = 0; const txt = node.nodeValue; let m, last = 0, out = null; while ((m = RX.exec(txt))) { const term = m[1]; if (seen.has(term)) continue; seen.add(term); out = out || document.createDocumentFragment(); out.appendChild(document.createTextNode(txt.slice(last, m.index))); const s = document.createElement('span'); s.className = 'gl'; s.dataset.gl = term; s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); s.textContent = term; out.appendChild(s); last = m.index + term.length; } if (out) { out.appendChild(document.createTextNode(txt.slice(last))); node.parentNode.replaceChild(out, node); } }); }); } catch (e) { } busy = false; };
+  if (typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (!busy && !tmr) tmr = setTimeout(scan, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+  const close = () => { const p = document.getElementById('glpop'); if (p) p.remove(); };
+  document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-gl]'); if (!g) { if (!e.target.closest || !e.target.closest('#glpop')) close(); return; } e.preventDefault(); e.stopPropagation();
+    close(); const p = document.createElement('div'); p.id = 'glpop'; p.setAttribute('role', 'dialog'); p.innerHTML = '<div class="glw">' + (typeof wormSvg === 'function' ? wormSvg('talk', 34) : '') + '</div><div><strong>' + esc(g.dataset.gl) + '</strong><p>' + esc(GLOSS[g.dataset.gl] || '') + '</p></div>'; document.body.appendChild(p);
+    const r = g.getBoundingClientRect(), pw = Math.min(320, window.innerWidth - 24), left = Math.max(12, Math.min(window.innerWidth - pw - 12, r.left + r.width / 2 - pw / 2)); p.style.width = pw + 'px'; p.style.left = left + 'px';
+    const below = r.bottom + 8, h = p.offsetHeight; p.style.top = (below + h < window.innerHeight - 8 ? below : Math.max(8, r.top - h - 8)) + 'px'; }, true);
+  document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-gl]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } if (e.key === 'Escape') close(); });
+  document.addEventListener('scroll', close, true);
+})();
+
+// Vorschau vor dem Neuverteilen: probeweise verteilen, Unterschiede zählen, alten Stand wiederherstellen
+function replanPreview() { const y = state.year, snapY = JSON.stringify(state.years), snapG = JSON.stringify(state.noGD || {}), loc = () => { const m = {}; Object.keys((yearPlan() || {}).rows || {}).forEach(id => { const ar = area(id); if (!ar) return; yearPlan().rows[id].forEach((r, i) => r.p.forEach(p => { if (p.sys || p.walk) return; (m[p.k] = m[p.k] || []).push(ar.name + ' ' + rowNo(ar, i)); })); }); Object.keys(m).forEach(k => m[k].sort()); return m; };
+  let a0, a1; try { a0 = loc(); if (state.noGD) Object.keys(state.noGD).forEach(k => { if (k.indexOf(y + '|') === 0) delete state.noGD[k]; }); buildPlan(y, true); a1 = loc(); } finally { state.years = JSON.parse(snapY); state.noGD = JSON.parse(snapG); }
+  const keys = new Set(Object.keys(a0).concat(Object.keys(a1))), neu = [], weg = [], um = []; keys.forEach(k => { if (!a0[k]) neu.push(k); else if (!a1[k]) weg.push(k); else if (a0[k].join('|') !== a1[k].join('|')) um.push(k); });
+  if (!neu.length && !weg.length && !um.length) return null; const L = (arr, sg, pl) => arr.length + ' ' + (arr.length === 1 ? sg : pl) + ': ' + arr.slice(0, 4).map(short).join(', ') + (arr.length > 4 ? ' und ' + (arr.length - 4) + ' weitere' : '');
+  return 'Das würde sich ändern:\n' + [neu.length ? '• ' + L(neu, 'Kultur kommt neu dazu', 'Kulturen kommen neu dazu') : '', um.length ? '• ' + L(um, 'Kultur zieht um', 'Kulturen ziehen um') : '', weg.length ? '• ' + L(weg, 'Kultur fällt weg', 'Kulturen fallen weg') : ''].filter(Boolean).join('\n') + '\n\nAngepinnte Kulturen bleiben, wo sie sind.'; }
+
+// Kurzes Vibrieren, wenn beim Ziehen eine Fanglinie einrastet (nur Geräte, die das können, z. B. Android)
+function snapBuzz() { const key = snapGuides.map(g => g[0] + r1(g[1])).join('|'); const now = Date.now(); if (key && key !== snapBuzz.last && navigator.vibrate && now - (snapBuzz.t || 0) > 250) { snapBuzz.t = now; try { navigator.vibrate(8); } catch (e) { } } snapBuzz.last = key; } // höchstens alle 250 ms, damit es kein Dauerbrummen wird
 </script>
 </body>
 </html>
