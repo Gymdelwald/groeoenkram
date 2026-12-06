@@ -2514,7 +2514,8 @@ body.v-kalender .top > .yearbar{order:1;margin-left:auto}}
 
 .bkremind{margin:12px 24px 0;padding:12px 14px;border-radius:14px;background:var(--hint);color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 
-.bkremind .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}@media (max-width: 760px){.bkremind{margin:10px 12px 0}}
+.bkremind .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.bkremind .row{gap:6px;flex-wrap:wrap} /* drei Knöpfe in einer Reihe, auch bei 360 px Breite (Marty, 6.12.2026) */@media (max-width: 760px){.bkremind{margin:10px 12px 0;padding:12px}}
 
 .errbar, .updbar{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:400;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
 
@@ -3331,7 +3332,7 @@ body.gedit .weekcard{display:none !important}
 /* ---------- Bauteil: setdlg ---------- */
 @media (max-width: 760px){.setdlg{bottom:calc(68px + env(safe-area-inset-bottom,0px)) !important;max-height:calc(100dvh - 68px - env(safe-area-inset-bottom,0px) - 24px) !important;overflow-y:auto}} /* kein Zahnrad im Beetplan-Blatt */
   
-  @media (max-width:760px){.setdlg > .sethandle > span{width:44px;height:5px;border-radius:3px;background:var(--line);position:absolute;left:50%;top:28px;margin-left:-22px} .setdlg > .sethandle{position:relative;display:flex;justify-content:center;align-items:center;background:transparent;touch-action:none;height:34px;margin:0;margin-top:-13px} main.vsheet > .vsheethandle{display:block;z-index:60;background:var(--bg);height:60px;box-shadow:none}}  /* deckender Kopf so hoch wie in der Kulturkarte, ohne Trennlinie */
+  @media (max-width:760px){.setdlg > .sethandle > span{width:44px;height:5px;border-radius:3px;background:var(--line);position:absolute;left:50%;top:28px;margin-left:-22px;display:block} .setdlg > .sethandle{position:sticky;top:-18px;z-index:2;display:block;background:var(--surface);touch-action:none;height:60px;margin:-18px -20px 0} /* wie alle Blätter: Griff über die ganze Breite, bleibt beim Scrollen stehen, ✕ 12 px vom Rand (Marty, 6.12.2026) */ main.vsheet > .vsheethandle{display:block;z-index:60;background:var(--bg);height:60px;box-shadow:none}}  /* deckender Kopf so hoch wie in der Kulturkarte, ohne Trennlinie */
 
 /* »Neu in Version«: nie höher als der Bildschirm; die Liste scrollt, Überschrift mit ✕ und »Verstanden« bleiben sichtbar */
 .askbox.newsbox{display:flex;flex-direction:column;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden;padding-bottom:12px}
@@ -4049,6 +4050,12 @@ summary.btn .tri,button.btn .tri,.mdd>summary .tri,.weekcard .tri{margin-right:3
 
 /* Beetplan-Blatt wegziehen: der Garten liegt dahinter (nur während des Ziehens) */
 #vsheetback{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)} /* unter dem Blatt, ohne dem Blatt eine eigene Ebene zu geben (sonst lägen Karten im Blatt unter dem Wurm-Blatt) */
+
+/* ---------- Bauteil: Leistungsmessung (nur mit #messen an der Adresse) ---------- */
+#messbadge{position:fixed;z-index:200;left:8px;top:calc(8px + env(safe-area-inset-top,0px));min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px/1 inherit;box-shadow:var(--sh-float)}
+#messpanel{position:fixed;z-index:201;left:8px;right:8px;top:calc(48px + env(safe-area-inset-top,0px));max-height:70vh;overflow:auto;padding:12px;border-radius:var(--r-frame);border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--sh-float)}
+#messpanel pre{margin:0 0 10px;white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+#messpanel .row{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -4096,7 +4103,7 @@ const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Augu
 const MONS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const STORE = 'groeoenkram-v1',
   STORE_OLD = ['beetplaner-proto-v2']; // Speicherplatz im Browser; alte Namen werden einmalig übernommen
-const APP_VERSION = '1.8.6';
+const APP_VERSION = '1.8.7';
 let RESCUE = null,
   FRESH = false,
   NEWS_SHOW = null; // FRESH: erster Start ohne gespeicherte Daten // Rohtext gespeicherter Daten, die sich nicht lesen ließen: wird nie überschrieben, bis die Nutzerin entscheidet
@@ -5091,6 +5098,12 @@ function defaults() {
 let state;
 // Neu in dieser Version: einmal nach dem Update gezeigt (nur die wichtigsten Punkte)
 const NEWS = {
+  '1.8.7': [
+    'Behoben: Im Beetplan öffnete sich eine Reihe manchmal erst beim zweiten Tippen.',
+    'Behoben: Ignorierte Hinweise erschienen im Hinweisblatt erst nach dem Schließen unter »Ignoriert«.',
+    'Die Erinnerung an die Sicherung lässt sich abschalten: mit »Nicht mehr erinnern« oder in den Einstellungen unter Datensicherung.',
+    'Das ✕ sitzt in den Einstellungen an derselben Stelle wie in allen anderen Blättern.'
+  ],
   '1.8.6': [
     'Beete und die Gartenlaube öffnen sich beim Antippen direkt. Behoben: Danach öffnete sich manchmal gleich eine Reihe.',
     'Behoben: Ziehen im Garten-Editor wurde manchmal zum Zoomen, und das Objekt bewegte sich nicht.',
@@ -9030,6 +9043,9 @@ function backupSection() {
       '</button><label class="btn ghost filebtn">Sicherung einspielen<input type="file" accept=".json,application/json" data-c="bkfile" hidden></label>' +
       (CLOUD && CLOUD.remote ? '<button class="btn ghost" data-a="bkcloud">Aus Kontosicherung wiederherstellen</button>' : '') +
       '</div>' +
+      '<label class="chk setchk"><input type="checkbox" data-c="bkremind"' +
+      (state.bkOff ? '' : ' checked') +
+      '> An die Sicherung erinnern, wenn sich seit der letzten Sicherung einiges geändert hat</label>' +
       preUpdateBlock()
   );
 }
@@ -9081,7 +9097,7 @@ function bkChangedDays() {
   return (state.bkDays || []).filter(x => !l || x > l).length; /* Tage nach dem Tag der letzten Sicherung */
 }
 function backupDue() {
-  if (!state.onboarded || RESCUE) return false;
+  if (!state.onboarded || RESCUE || state.bkOff) return false; // »Nicht mehr erinnern« (Marty, 6.12.2026); wieder einschaltbar unter Einstellungen, Datensicherung
   const now = Date.now(),
     last = state.lastExport ? Date.parse(state.lastExport) : 0,
     snooze = state.bkSnooze ? Date.parse(state.bkSnooze) : 0,
@@ -9105,7 +9121,7 @@ function backupBanner() {
   return (
     '<div class="bkremind" role="status"><span>' +
     txt +
-    '</span><div class="row"><button class="btn small" data-a="bkdown">Jetzt sichern</button><button class="btn small ghost" data-a="bksnooze">Später</button></div></div>'
+    '</span><div class="row"><button class="btn small ghost" data-a="bkdown">Sichern</button><button class="btn small ghost" data-a="bksnooze">Später</button><button class="btn small ghost" data-a="bkoff">Nicht mehr erinnern</button></div></div>' /* alle Knöpfe in der Farbe des Hinweises mit hellem Rahmen (Marty) */
   );
 }
 // Speicher als dauerhaft anfragen, damit der Browser ihn bei Platzmangel nicht von selbst leert
@@ -12095,8 +12111,12 @@ const ICON_GEAR =
 function settingsDialog() {
   return (
     '<div class="setov" data-a="settingsclose"></div><div class="setdlg" role="dialog" aria-modal="true" aria-label="Einstellungen">' +
-    (isMobile() ? '<div class="sheethandle sethandle" data-setsheet-handle="1"><span></span></div>' : '') +
-    '<div class="sethead"><h2>Einstellungen</h2><button class="iconbtn" data-a="settingsclose" aria-label="Schließen">✕</button></div>' +
+    (isMobile()
+      ? '<div class="sheethandle sethandle" data-setsheet-handle="1"><span></span><button class="iconbtn" data-a="settingsclose" aria-label="Schließen">✕</button></div>'
+      : '') + // am Handy sitzt ✕ wie bei allen Blättern im Griff oben rechts (Marty, 6.12.2026)
+    '<div class="sethead"><h2>Einstellungen</h2>' +
+    (isMobile() ? '' : '<button class="iconbtn" data-a="settingsclose" aria-label="Schließen">✕</button>') +
+    '</div>' +
     setSec(
       'uiSetDar',
       'Darstellung',
@@ -18532,6 +18552,7 @@ const GLOBAL_KEYS = [
   'onbStep',
   'lastExport',
   'bkDays',
+  'bkOff',
   'raster',
   'snap',
   'snapOpt',
@@ -19081,7 +19102,8 @@ function centerSmallBed() {
       if (!d || typeof isMobile !== 'function' || !isMobile() || state.view !== 'plan' || state.houseId) return;
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || Date.now() - d.t > 600) return; // nur kurzes Tippen, kein Ziehen
       // Blatt schon jetzt als offen markieren: die Auswahl wird gleich danach gezeichnet, und zwar direkt mit Blatt, ohne Zwischenbild ohne Blatt
-      if (!state.moveP && !state.mSheet) {
+      if (!state.moveP && (!state.mSheet || !document.querySelector('#paneldyn.open'))) {
+        // auch wenn ein alter Zustand »Blatt offen« sagt, das Blatt aber nicht offen ist (Marty, 6.12.2026: erst der zweite Tipp öffnete)
         state.mSheet = 'row';
         window.__sheetAt = Date.now();
         setTimeout(() => {
@@ -29179,9 +29201,9 @@ document.addEventListener('click', e => {
     state.hintIgnore = Object.assign({}, state.hintIgnore || {});
     state.hintIgnore[el.dataset.key] = true;
     save();
-    if (state.view === 'garten') rerenderEditor();
+    if (state.view === 'garten' && state.gEdit && !state.gHintsOpen) rerenderEditor();
     else if (state.view === 'plan') renderPlanDyn();
-    else render();
+    else render(); // Hinweisblatt und Karten im Garten sofort neu: der Hinweis wandert gleich unter »Ignoriert« (Marty, 6.12.2026)
   } else if (a === 'hintunignore1') {
     state.hintIgnore = Object.assign({}, state.hintIgnore || {});
     delete state.hintIgnore[el.dataset.key];
@@ -29368,6 +29390,15 @@ document.addEventListener('click', e => {
     render();
   } else if (a === 'pack') {
     themeToggle(+el.dataset.v);
+  } else if (a === 'bkoff') {
+    state.bkOff = true;
+    save();
+    render();
+    actionToast('Keine Erinnerung mehr an die Sicherung. Einschalten unter Einstellungen, Datensicherung.', 'Rückgängig', () => {
+      state.bkOff = false;
+      save();
+      render();
+    });
   } else if (a === 'bksnooze') {
     state.bkSnooze = new Date().toISOString();
     save();
@@ -30055,6 +30086,11 @@ document.addEventListener('change', e => {
     save();
     render();
     if (t.checked) wxFetch(true);
+    return;
+  }
+  if (t.dataset.c === 'bkremind') {
+    state.bkOff = !t.checked;
+    save();
     return;
   }
   if (t.dataset.c === 'glossoff') {
@@ -31415,18 +31451,20 @@ document.addEventListener('pointermove', e => {
   }
 });
 // Antippen öffnet eine neue Ansicht schon beim Loslassen: der Klick danach träfe sonst, was jetzt an dieser Stelle liegt (Marty, 5.12.2026: Beet antippen öffnete gleich eine Reihe)
+window.addEventListener('pointerdown', () => (clickEat = null), true);
 let clickEat = null;
 function eatClick(e) {
-  clickEat = { t: Date.now() + 500, x: e ? e.clientX : null, y: e ? e.clientY : null };
+  clickEat = { t: Date.now() + 1500, x: e ? e.clientX : null, y: e ? e.clientY : null }; // großzügig: auf einem ausgelasteten Handy kommt der Klick spät; ein neuer Fingerdruck hebt die Sperre auf
 } /* nur der Klick an derselben Stelle direkt danach */
-document.addEventListener(
+window.addEventListener(
+  // am Fenster und ganz zuerst: sonst setzten andere Klick-Abfänger (Blatt der Reihe) schon ihren Zustand, bevor der Klick verworfen war
   'click',
   e => {
     const c = clickEat;
     if (!c) return;
     clickEat = null;
     if (Date.now() < c.t && (c.x === null || Math.hypot(e.clientX - c.x, e.clientY - c.y) < 12)) {
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       e.preventDefault();
     }
   },
@@ -34342,6 +34380,160 @@ document.addEventListener(
   },
   true
 );
+// ---------- Leistungsmessung am Gerät (Marty, 6.12.2026): nur mit #messen an der Adresse, für normale Nutzer unsichtbar
+// Misst, wie lange Zeichnen und Neuzeichnen dauern (Rechenzeit) und wie lange es bis zum nächsten sichtbaren Bild dauert
+// (Rechenzeit plus Aufbau und Malen durch den Browser, gemessen bis nach dem nächsten Bild). Beim Ziehen im Garten-Editor
+// zusätzlich Bilder je Sekunde und die längste Lücke zwischen zwei Bildern. Ergebnis als Tabelle zum Kopieren.
+const MESS = { on: /messen/.test(location.hash + location.search), rows: {}, frames: [], lt: { n: 0, ms: 0 }, t0: Date.now() };
+function messAdd(key, ms, vis) {
+  const r = MESS.rows[key] || (MESS.rows[key] = { calc: [], vis: [] });
+  r.calc.push(ms);
+  if (vis != null) r.vis.push(vis);
+  messBadge();
+}
+function messWrap(name, keyFn) {
+  const f = window[name];
+  if (typeof f !== 'function') return;
+  window[name] = function () {
+    if (MESS.busy) return f.apply(this, arguments); // verschachtelte Aufrufe zählen beim äußeren mit
+    MESS.busy = true;
+    const key = keyFn(),
+      t = performance.now();
+    let res;
+    try {
+      res = f.apply(this, arguments);
+    } finally {
+      MESS.busy = false;
+    }
+    const calc = performance.now() - t;
+    requestAnimationFrame(() => setTimeout(() => messAdd(key, calc, performance.now() - t), 0));
+    return res;
+  };
+}
+function messStats(a) {
+  if (!a.length) return '–';
+  const s = a.slice().sort((x, y) => x - y),
+    q = p => Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))]);
+  return 'Median ' + q(0.5) + ' ms, 90 % ' + q(0.9) + ' ms, max ' + Math.round(s[s.length - 1]) + ' ms';
+}
+function messText() {
+  const nav = navigator,
+    lines = [
+      'Gröönkram ' + APP_VERSION + ' · Messung über ' + Math.round((Date.now() - MESS.t0) / 1000) + ' s',
+      'Gerät: ' + (nav.userAgent.match(/\(([^)]*)\)/) || ['', ''])[1].slice(0, 60),
+      'Bildschirm ' +
+        screen.width +
+        '×' +
+        screen.height +
+        ' @' +
+        devicePixelRatio +
+        ', ' +
+        (nav.hardwareConcurrency || '?') +
+        ' Kerne' +
+        (nav.deviceMemory ? ', ' + nav.deviceMemory + ' GB' : ''),
+      ''
+    ];
+  Object.keys(MESS.rows)
+    .sort()
+    .forEach(k => {
+      const r = MESS.rows[k];
+      lines.push(k + ' (' + r.calc.length + '×)');
+      lines.push('  Rechnen: ' + messStats(r.calc));
+      lines.push('  bis sichtbar: ' + messStats(r.vis));
+    });
+  if (MESS.frames.length > 5) {
+    const gaps = MESS.frames.slice(1).map((t, i) => t - MESS.frames[i]),
+      dur = (MESS.frames[MESS.frames.length - 1] - MESS.frames[0]) / 1000;
+    lines.push(
+      'Ziehen im Editor: ' +
+        Math.round(gaps.length / Math.max(0.001, dur)) +
+        ' Bilder/s, längste Lücke ' +
+        Math.round(Math.max(...gaps)) +
+        ' ms (' +
+        gaps.length +
+        ' Bilder)'
+    );
+  }
+  lines.push('Lange Aufgaben (über 50 ms): ' + MESS.lt.n + ', zusammen ' + Math.round(MESS.lt.ms) + ' ms');
+  return lines.join('\n');
+}
+function messBadge() {
+  let b = document.getElementById('messbadge');
+  if (!b) {
+    b = document.createElement('button');
+    b.id = 'messbadge';
+    b.type = 'button';
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      messPanel();
+    });
+    document.body.appendChild(b);
+  }
+  b.textContent = '⏱ ' + Object.values(MESS.rows).reduce((n, r) => n + r.calc.length, 0);
+}
+function messPanel() {
+  const old = document.getElementById('messpanel');
+  if (old) {
+    old.remove();
+    return;
+  }
+  const d = document.createElement('div');
+  d.id = 'messpanel';
+  d.innerHTML =
+    '<pre></pre><div class="row"><button class="btn small" data-m="copy">Kopieren</button><button class="btn small ghost" data-m="reset">Zurücksetzen</button><button class="btn small ghost" data-m="close">Schließen</button></div>';
+  d.querySelector('pre').textContent = messText();
+  d.addEventListener('click', e => {
+    e.stopPropagation();
+    const m = e.target.dataset && e.target.dataset.m;
+    if (m === 'close') d.remove();
+    if (m === 'reset') {
+      MESS.rows = {};
+      MESS.frames = [];
+      MESS.lt = { n: 0, ms: 0 };
+      MESS.t0 = Date.now();
+      d.querySelector('pre').textContent = messText();
+      messBadge();
+    }
+    if (m === 'copy') {
+      const txt = messText(),
+        done = () => (e.target.textContent = 'Kopiert');
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(txt).then(done, () => messCopyFallback(txt, done));
+      else messCopyFallback(txt, done);
+    }
+  });
+  document.body.appendChild(d);
+}
+function messCopyFallback(txt, done) {
+  const t = document.createElement('textarea');
+  t.value = txt;
+  document.body.appendChild(t);
+  t.select();
+  try {
+    document.execCommand('copy');
+    done();
+  } catch (e) {}
+  t.remove();
+}
+if (MESS.on) {
+  messWrap('render', () => 'Ansicht zeichnen: ' + state.view + (state.view === 'garten' && state.gEdit ? ' (Editor)' : ''));
+  messWrap('renderPlanDyn', () => 'Beetplan neu (Reihe, Feld, Blatt)');
+  messWrap('rerenderEditor', () => (drag ? 'Garten-Editor beim Ziehen' : 'Garten-Editor neu'));
+  const tick = () => {
+    if (state.gEdit && drag && drag.kind !== 'pan') MESS.frames.push(performance.now());
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  try {
+    new PerformanceObserver(l =>
+      l.getEntries().forEach(x => {
+        MESS.lt.n++;
+        MESS.lt.ms += x.duration;
+      })
+    ).observe({ type: 'longtask', buffered: true });
+  } catch (e) {}
+  setTimeout(messBadge, 0);
+}
 </script>
 </body>
 </html>
