@@ -4063,6 +4063,14 @@ summary.btn .tri,button.btn .tri,.mdd>summary .tri,.weekcard .tri{margin-right:3
 /* Knopf »Ganzer Garten« (Marty, 6.12.2026): in der oberen rechten Ecke der Gartenfläche (nicht über dem Zahnrad), nur wenn hineingezoomt */
 .fitbtn{display:none;position:absolute;top:8px;right:8px;z-index:6;width:var(--h-s);height:var(--h-s);border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0;cursor:pointer}
 .svgwrap.canfit + .fitbtn{display:inline-flex}
+
+/* Abstände beim Ziehen (Marty, 7.12.2026): dunkle Linie mit Maß, feste Bildschirmgröße */
+svg.gsvg .distg{stroke:#3A2E1E;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
+svg.gsvg .distlbl{font-family:"Nunito Sans",sans-serif;font-weight:700;fill:#3A2E1E;paint-order:stroke;stroke:#FFF7E0;stroke-width:3px;vector-effect:non-scaling-stroke}
+/* Feinschieben: vier Pfeile in einer Reihe unter den Knöpfen der Auswahlkarte */
+.pnudge{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.pnudge .sub{margin-left:4px}
+.pnudge .pbtn{touch-action:none}
 </style>
 </head>
 <body>
@@ -4110,7 +4118,7 @@ const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Augu
 const MONS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const STORE = 'groeoenkram-v1',
   STORE_OLD = ['beetplaner-proto-v2']; // Speicherplatz im Browser; alte Namen werden einmalig übernommen
-const APP_VERSION = '1.8.8';
+const APP_VERSION = '1.8.9';
 let RESCUE = null,
   FRESH = false,
   NEWS_SHOW = null; // FRESH: erster Start ohne gespeicherte Daten // Rohtext gespeicherter Daten, die sich nicht lesen ließen: wird nie überschrieben, bis die Nutzerin entscheidet
@@ -4684,7 +4692,6 @@ const neutralText = s =>
     .replace(/\b(?:Franck|Wagner)\s+S\.\s*[\d–\-]+(?:;\s*)?/g, '')
     .replace(/^(?:Franck|Wagner)(?:,\s*(?:Franck|Wagner))*$/, '')
     .replace(/^\s*(?:[FW]\s*S\.\s*[\d–\-]+[;,]?\s*)+$/, '')
-    .replace(/^\s*[FW]\s*$/, '')
     .replace(/\s*\((?:Gartenpraxis|Mischkultur-Literatur)\)/g, '');
 const escRaw = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); // nur maskieren, ohne Quellenkürzel zu entfernen (z. B. Buchstaben F und W als Überschrift)
 const esc = s => escRaw(neutralText(s).replace(/([A-Za-zÄÖÜäöüß])\.\.(?=\s|$|[),;])/g, '$1.'));
@@ -4734,6 +4741,41 @@ const short = n =>
     .replace('Zwetschge / Pflaume', 'Zwetschge');
 const fam = n => (META[n] ? META[n][0] : FAM_EXTRA[n.replace(/ \(.*\)/, '')] || '');
 const r1 = x => Math.round(x * 100) / 100;
+// Inhalt ersetzen, aber Unverändertes stehen lassen (Marty, 7.12.2026: Text und Bilder flackerten bei jedem Tipp im Beetplan, weil alles neu entstand
+// und jedes Pflanzenbild neu dekodiert wurde). Ergebnis gleicht innerHTML = html; gleiche Knoten bleiben samt Bild, Fokus und Scrollstelle
+function setHtml(el, html) {
+  if (!el) return;
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  morphKids(el, t.content);
+}
+function morphKids(o, n) {
+  [...o.childNodes].forEach(c => c.nodeType === 1 && c.hasAttribute('data-post') && o.removeChild(c)); // nach dem Zeichnen Eingesetztes (Lasche, Lagebalken) kommt danach wieder
+  const oc = [...o.childNodes],
+    nc = [...n.childNodes];
+  nc.forEach((b, i) => {
+    const a = oc[i];
+    if (!a) return o.appendChild(b);
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return o.replaceChild(b, a);
+    if (a.nodeType !== 1) {
+      if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue;
+      return;
+    }
+    if (a.isEqualNode(b)) return;
+    const na = b.attributes;
+    [...a.attributes].forEach(x => b.hasAttribute(x.name) || a.removeAttribute(x.name));
+    for (let k = 0; k < na.length; k++) if (a.getAttribute(na[k].name) !== na[k].value) a.setAttribute(na[k].name, na[k].value);
+    if (a.nodeName === 'INPUT' && b.hasAttribute('value') && a.value !== b.getAttribute('value')) a.value = b.getAttribute('value');
+    if (a.nodeName === 'INPUT' && (a.type === 'checkbox' || a.type === 'radio')) a.checked = b.hasAttribute('checked');
+    if (a.nodeName === 'TEMPLATE' || a.nodeName === 'SELECT' || a.nodeName === 'TEXTAREA') return o.replaceChild(b, a);
+    morphKids(a, b);
+  });
+  for (let i = nc.length; i < oc.length; i++) o.removeChild(oc[i]);
+}
+// SVG als Bildadresse. Bewusst data: und keine Blob-Adresse: Blob-Bilder blieben am Handy leer (Marty, 7.12.2026, Datei lokal geöffnet)
+function svgUrl(svg) {
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
 
 const RENAMED = {
   'Wintererbse (Sima)': 'Erbse, Winter-',
@@ -5106,6 +5148,13 @@ function defaults() {
 let state;
 // Neu in dieser Version: einmal nach dem Update gezeigt (nur die wichtigsten Punkte)
 const NEWS = {
+  '1.8.9': [
+    'Feinschieben im Garten-Editor: Der Pfeil-Knopf in der Auswahlkarte versetzt das Gewählte in 5-cm-Schritten, gedrückt halten wiederholt. Beim Verschieben stehen die Abstände zu den Nachbarn daneben.',
+    'Die Gartenansicht zeichnet etwa doppelt so schnell, der Beetplan schneller. Im Beetplan-Blatt flackert beim Antippen nichts mehr.',
+    'Erneutes Antippen kommt am Handy zuverlässig an das Beet unter einer Pflanze, und die Ansicht bleibt dabei stehen. Das Plus in der Mitte einer Linie setzt einen neuen Punkt erst beim Ziehen.',
+    'Behoben: Winterzwiebeln und anderes Überwinterndes, als Partner ergänzt, fehlten im Folgejahr. Termine über den Jahreswechsel zeigen überall beide Jahre.',
+    'Behoben: »F« und »W« ließen sich in der Suche nicht eintippen. Beim Verschieben des Gewächshauses blieb das Dach kurz stehen.'
+  ],
   '1.8.8': [
     'Der Garten-Editor reagiert deutlich schneller: Ziehen läuft flüssig, Auswählen und Loslassen zeichnen nur noch neu, was sich geändert hat.',
     'Beete und Bauten aus dem Plus-Menü erscheinen beim Antippen auf einer freien Stelle in der Mitte, Beete möglichst in der Sonne.',
@@ -5266,6 +5315,7 @@ function migrateState(s) {
   delete s.bEdit;
   delete s.kAddK;
   delete s.kToolOpen; // Bearbeitungsmodus nie gespeichert übernehmen
+  delete s.bk; // Auswahl des früheren Bestand-Formulars am Flächenkompost
   if (s.shade === false || s.shadeMode === 'aus') {
     s.shade = true;
     s.shadeMode = 'zeit';
@@ -8355,10 +8405,7 @@ function iconKey(name) {
 const ICON_URL = {};
 function iconUrl(b) {
   let u = ICON_URL[b];
-  if (!u)
-    u = ICON_URL[b] =
-      'data:image/svg+xml,' +
-      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -46 48 50" overflow="visible">' + b + '</svg>');
+  if (!u) u = ICON_URL[b] = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -46 48 50" overflow="visible">' + b + '</svg>');
   return u;
 }
 function iconSvgRaw(name, fo) {
@@ -8368,9 +8415,7 @@ function iconSvgRaw(name, fo) {
 const ICON_URL_PAD = {};
 function iconUrlPad(b) {
   let u = ICON_URL_PAD[b];
-  if (!u)
-    u = ICON_URL_PAD[b] =
-      'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -52 60 62">' + b + '</svg>');
+  if (!u) u = ICON_URL_PAD[b] = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -52 60 62">' + b + '</svg>');
   return u;
 }
 function iconSvg(name, scale, fo, dx, bottom, body) {
@@ -11365,10 +11410,11 @@ function render() {
   if (state.view === 'plan' && render.lastView === 'garten') {
     const gm = document.querySelector('main.main'),
       sw = gm && gm.querySelector('.svgwrap');
-    render.gBack = gm ? { html: gm.outerHTML, sl: sw ? sw.scrollLeft : 0, st: sw ? sw.scrollTop : 0 } : null;
-  } else if (state.view !== 'plan')
-    render.gBack =
-      null; /* Garten, wie man ihn verlassen hat (vor jeder Umstellung gemerkt): erscheint hinter dem Beetplan-Blatt beim Wegziehen */
+    render.gBack = gm ? { node: gm, sl: sw ? sw.scrollLeft : 0, st: sw ? sw.scrollTop : 0 } : null; // den Knoten selbst merken (nach dem Neuzeichnen losgelöst, aber vollständig); in Text erst beim Wegziehen
+  } else if (state.view !== 'plan') {
+    render.gBackLast = render.gBack; // zurück in den Garten: die Grafik von vorhin weiterverwenden statt neu einzulesen
+    render.gBack = null;
+  } /* Garten, wie man ihn verlassen hat (vor jeder Umstellung gemerkt): erscheint hinter dem Beetplan-Blatt beim Wegziehen */
 
   if (typeof schedulePlanCheck === 'function') schedulePlanCheck(); // prüft im Hintergrund, ob Neuverteilen etwas ändern würde
   if (state.gHintsOpen && (state.settingsOpen || state.view !== 'garten' || state.gEdit)) state.gHintsOpen = false; // Blatt »Infos und Hinweise« schließt beim Wechsel
@@ -11462,7 +11508,7 @@ function render() {
     setTop = setSc ? setSc.scrollTop : null,
     ghSc = document.querySelector('.ghintsheet'),
     ghTop = ghSc ? ghSc.scrollTop : null; // Einstellungen und Hinweisblatt: Scrollposition beim Neuzeichnen behalten, noch vor dem nächsten Bild (Marty: Blatt sprang kurz zum Kopf)
-  app.innerHTML =
+  const appHtml =
     '<div class="shell">' +
     nav() +
     '<main class="main' +
@@ -11483,6 +11529,10 @@ function render() {
     '</main></div>' +
     (state.katDetail ? renderKatDetail() : '') +
     (state.settingsOpen && v !== 'setup' ? settingsDialog() : ''); // Einstellungen aus allen Hauptreitern erreichbar
+  const gBack = render.gBackLast;
+  render.gBackLast = null;
+  if (!(v === 'garten' && (oldView === 'garten' ? keepGardenSvg(appHtml) : oldView === 'plan' && gBack && reuseGardenSvg(appHtml, gBack))))
+    app.innerHTML = appHtml;
   if (setTop !== null) {
     const n = document.querySelector('.setdlg');
     if (n) n.scrollTop = setTop;
@@ -11523,6 +11573,63 @@ function render() {
       render.calJump = false;
     } else if (cm && oldView === 'kalender') cm.scrollTop = calY;
   } // Wischposition bleibt; beim Öffnen zur gewählten Woche
+}
+// Gartenansicht neu zeichnen, ohne die Garten-Grafik (gut 4000 Teile) neu einzulesen und zu gestalten: alles um sie herum wird ersetzt,
+// die Grafik selbst bleibt im Dokument und bekommt nur geänderte Abschnitte (patchGarden). Passt der Aufbau nicht, alles neu
+function keepGardenSvg(html) {
+  const ow = app.querySelector('.svgwrap'),
+    gh = gardenSVG.hist && gardenSVG.hist[gardenSVG.n];
+  if (!ow || !ow.querySelector('svg') || !gh) return false;
+  const at = html.indexOf(gh);
+  if (at < 0 || html.indexOf(gh, at + 1) >= 0) return false;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html.slice(0, at) + html.slice(at + gh.length);
+  const nw = tpl.content.querySelector('.svgwrap');
+  if (!nw || nw.childNodes.length) return false;
+  const chainNew = [],
+    chainOld = [];
+  for (let n = nw; n && n !== tpl.content; n = n.parentNode) chainNew.unshift(n);
+  for (let n = ow; n && n !== app; n = n.parentNode) chainOld.unshift(n);
+  if (chainNew.length !== chainOld.length || chainNew.some((n, i) => n.nodeName !== chainOld[i].nodeName)) return false;
+  // je Ebene: Geschwister neu, der Knoten auf dem Weg zur Grafik bleibt und übernimmt nur die Attribute
+  let pOld = app,
+    pNew = tpl.content;
+  chainNew.forEach((cNew, i) => {
+    const cOld = chainOld[i];
+    [...pOld.childNodes].forEach(n => n !== cOld && pOld.removeChild(n));
+    [...pNew.childNodes].forEach(n => {
+      if (n === cNew) return;
+      if (cNew.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_PRECEDING) pOld.insertBefore(n, cOld);
+      else pOld.appendChild(n);
+    });
+    [...cOld.attributes].forEach(a => cNew.hasAttribute(a.name) || cOld.removeAttribute(a.name));
+    [...cNew.attributes].forEach(a => cOld.getAttribute(a.name) !== a.value && cOld.setAttribute(a.name, a.value));
+    pOld = cOld;
+    pNew = cNew;
+  });
+  const i0 = gh.indexOf('<!--E-->'),
+    i1 = gh.indexOf('<!--/E-->');
+  if (!(i0 > 0 && i1 > i0 && patchGarden(ow, gh, i0, i1))) ow.innerHTML = gh;
+  return true;
+}
+// Zurück aus dem Beetplan: die gemerkte Garten-Grafik einsetzen und nur Geändertes ersetzen (spart das Einlesen, nicht das Gestalten)
+function reuseGardenSvg(html, gb) {
+  const osv = gb.node && gb.node.querySelector('.svgwrap svg'),
+    gh = gardenSVG.hist && gardenSVG.hist[gardenSVG.n];
+  if (!osv || !gh || !shownGarden(osv)) return false;
+  const at = html.indexOf(gh);
+  if (at < 0 || html.indexOf(gh, at + 1) >= 0) return false;
+  app.innerHTML = html.slice(0, at) + html.slice(at + gh.length);
+  const w = app.querySelector('.svgwrap');
+  if (!w || w.childNodes.length) {
+    app.innerHTML = html;
+    return true;
+  }
+  w.appendChild(osv);
+  const i0 = gh.indexOf('<!--E-->'),
+    i1 = gh.indexOf('<!--/E-->');
+  if (!(i0 > 0 && i1 > i0 && patchGarden(w, gh, i0, i1))) w.innerHTML = gh;
+  return true;
 }
 // Verlauf für Monatsskalen: blau in den Frostzeiten, warm in der frostfreien Zeit
 function frostGradient() {
@@ -11748,18 +11855,22 @@ function carrySource(f, y) {
   );
   return best && best.d < 0.6 ? best : null;
 }
+// Ein Zeitraum ab Tag s im Jahr y0 bis Tag e (über 365: im Folgejahr). Jahreszahlen nur, wenn er nicht ganz im angezeigten Jahr liegt – überall gleich
+function spanTxt(s, e, y0) {
+  const y = state.year,
+    ey = e > 365 ? y0 + 1 : y0,
+    ed = e > 365 ? e - 365 : e;
+  return y0 === y && ey === y ? fmt(s) + ' bis ' + fmt(ed) : fmt(s) + ' ' + y0 + ' bis ' + fmt(ed) + ' ' + ey;
+}
 // Echte Kulturtermine (Marty, 5.12.2026): Überwinterndes und Bestand mit Jahr, statt »1. Jan.« oder »31. Dez.« an der Jahresgrenze
 function termTxt(p) {
   const y = state.year,
     f = findPlanting(p.id);
-  if (!f) return fmt(p.s) + ' bis ' + (p.e > 365 ? fmt(p.e - 365) + ' ' + (y + 1) : fmt(p.e));
+  if (!f) return spanTxt(p.s, p.e, y);
   const at = plantedAt(f);
   if (isPerennialP(p))
     return 'seit ' + (at.s > 1 ? fmt(at.s) + ' ' : '') + at.y; /* Tag unbekannt (Bestand): nur das Jahr, nicht »1. Jan.« */
-  const sy = at.y,
-    ey = p.e > 365 ? y + 1 : y,
-    ed = p.e > 365 ? p.e - 365 : p.e;
-  return sy === y && ey === y ? fmt(at.s) + ' bis ' + fmt(ed) : fmt(at.s) + ' ' + sy + ' bis ' + fmt(ed) + ' ' + ey;
+  return spanTxt(at.s, at.y < y ? p.e + 365 : p.e, at.y); // Bestand aus dem Vorjahr: Ende liegt von dort aus im Folgejahr
 }
 // wann die Kultur wirklich in den Boden kam: Jahr und Tag
 function plantedAt(f) {
@@ -12236,7 +12347,7 @@ function siteFields(noName, withLoc, noFrost) {
   const g = state.garden;
   return (
     '<div class="fgrid">' +
-    (noName ? '' : '<label>Name des Gartens<input data-f="name" value="' + esc(g.name) + '"></label>') +
+    (noName ? '' : '<label>Name des Gartens<input data-f="name" value="' + escRaw(g.name) + '"></label>') +
     (withLoc ? locFields() : '') +
     (noFrost ? '' : frostFields()) +
     '<div class="azorte" role="group" aria-label="Anzuchtorte"><span class="azh">Anzuchtorte</span>' +
@@ -12264,7 +12375,7 @@ function locFields() {
   const g = state.garden;
   return (
     '<label>Postleitzahl (für Wetter und Sonnenstand)<span class="plzrow"><input data-f="plz" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="' +
-    esc(g.plz || '') +
+    escRaw(g.plz || '') +
     '"><button class="btn small ghost" data-a="plzsearch" type="button">Ort suchen</button></span>' +
     (g.place
       ? '<span class="sub">' +
@@ -12594,13 +12705,13 @@ function renderWish(inPlan) {
     '<label class="search"><span class="sr">Suchen</span><input id="onbq" type="search" placeholder="' +
     (state.onbCat === 'Alle' ? 'Alle Kulturen' : 'In ' + esc(state.onbCat)) +
     ' durchsuchen" value="' +
-    esc(state.onbQ) +
+    escRaw(state.onbQ) +
     '"></label><p class="sub">' +
     list.length +
     ' von ' +
     DATA.kulturen.filter(k => state.onbCat === 'Alle' || catOf(k) === state.onbCat).length +
     ' Kulturen' +
-    (q ? ', gefiltert nach »' + esc(state.onbQ) + '« <button class="linkbtn" data-a="onbqclear">Suche leeren</button>' : '') +
+    (q ? ', gefiltert nach »' + escRaw(state.onbQ) + '« <button class="linkbtn" data-a="onbqclear">Suche leeren</button>' : '') +
     '</p><ul class="wlist2">' +
     list.map(row).join('') +
     '</ul></div>' +
@@ -13207,7 +13318,7 @@ function renderKatalog() {
       '</button>' +
       '</header>' +
       '<div class="katbar"><label class="search"><span class="sr">Kultur suchen</span><input id="katq" type="search" placeholder="Kultur suchen" value="' +
-      esc(state.katQ) +
+      escRaw(state.katQ) +
       '"></label><details class="calfilter katfilter"' +
       (state.katFilterOpen ? ' open' : '') +
       '><summary class="btn small ghost">Filter' +
@@ -13258,7 +13369,7 @@ function renderKatalog() {
   return (
     '<header class="top"><div class="ttl"><h1>Katalog</h1></div>' +
     '<div class="tools"><label class="search"><span class="sr">Kultur suchen</span><input id="katq" type="search" placeholder="Kultur suchen" value="' +
-    esc(state.katQ) +
+    escRaw(state.katQ) +
     '"></label><label class="sr" for="katsort">Sortieren</label><select id="katsort" data-c="katsort">' +
     ['Alphabet', 'Familie', 'Reihentyp'].map(s => '<option' + (state.katSort === s ? ' selected' : '') + '>' + s + '</option>').join('') +
     '</select></div>' +
@@ -13582,11 +13693,9 @@ function katIcon(name) {
   // Pflanze als eingebettetes Bild (einmal gezeichnet, wiederverwendet); Maße für das Einpassen kommen aus PLANT_BOX
   let u = KAT_URL[name];
   if (!u)
-    u = KAT_URL[name] =
-      'data:image/svg+xml,' +
-      encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -70 96 100">' + iconBody(name).replace(/__FO__/g, 1) + '</svg>'
-      );
+    u = KAT_URL[name] = svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -70 96 100">' + iconBody(name).replace(/__FO__/g, 1) + '</svg>'
+    );
   return (
     '<svg class="kplant" data-k="' +
     esc(name) +
@@ -13660,7 +13769,7 @@ function plantSpots(k) {
       (yp.rows[a.id] || []).forEach((r, i) =>
         r.p.forEach(p => {
           if (p.k === k && !p.sys && !p.walk)
-            out.push({ t: 'bed', aid: a.id, i, lbl: a.name + ', ' + rowWord(a) + ' ' + rowNo(a, i), s: p.s, e: Math.min(365, p.e) });
+            out.push({ t: 'bed', aid: a.id, i, lbl: a.name + ', ' + rowWord(a) + ' ' + rowNo(a, i), s: p.s, e: p.e });
         })
       )
     );
@@ -13687,7 +13796,7 @@ function spotsHtml(k) {
               '<li><span><strong>' +
               esc(x.lbl) +
               '</strong>' +
-              (x.t === 'bed' ? '<span class="sub"> · ' + fmt(x.s) + ' bis ' + fmt(x.e) + '</span>' : '') +
+              (x.t === 'bed' ? '<span class="sub"> · ' + spanTxt(x.s, x.e, state.year) + '</span>' : '') +
               '</span><button class="btn small ghost" data-a="katgoto" data-k="' +
               esc(k) +
               '" data-n="' +
@@ -13705,6 +13814,9 @@ function spotsHtml(k) {
 
 // ---------- »Diese Woche« im Garten: die dringendsten Aufgaben der laufenden Woche zum Abhaken
 function weekTasks() {
+  return stateMemo('week', weekTasksCalc);
+}
+function weekTasksCalc() {
   const today = todayDoy(),
     ws = weekStart(today),
     we = ws + 6,
@@ -14302,18 +14414,28 @@ function renderPlanDyn() {
     bw.querySelectorAll('.rowlbl[data-a="selrow"][data-i]').forEach(el =>
       el.classList.toggle('sel', +el.dataset.i === state.selRow && !state.selStrip)
     );
-    document.getElementById('paneldyn').innerHTML = renderPanel(hints());
+    setHtml(document.getElementById('paneldyn'), panelHtml(hints()));
     planMobilePost.keepFit = true;
   } else if (!(typeof renderHouseDyn === 'function' && houseObj() && renderHouseDyn())) renderPlanDynBase();
   renderPlanDyn.key = key;
   try {
     staleNote();
   } catch (e) {}
-  if (typeof glMark === 'function') setTimeout(glMark, 0);
+  if (typeof glMark === 'function') glMark(); // gleich, nicht erst nach dem nächsten Bild: sonst blitzen die Glossar-Begriffe einmal ohne Markierung auf
   if (typeof planMobilePost === 'function') planMobilePost();
   if (mn && st && mn.scrollTop !== st && !renderPlanDyn.top) mn.scrollTop = st;
   renderPlanDyn.top = false;
 } // Scrollposition bleibt beim Neuzeichnen
+// Beet nur neu setzen, wenn es anders aussieht; sonst bleibt es samt Einpassung am Handy stehen (wie beim Wechsel der Reihe)
+function setBed(html) {
+  const bw = document.getElementById('bedwrap');
+  if (bw && bw.__html === html && bw.firstChild) {
+    planMobilePost.keepFit = true;
+    return;
+  }
+  if (bw) bw.__html = html;
+  setHtml(bw, html);
+}
 function renderPlanDynBase() {
   if (state.selArea && area(state.selArea) && !isPlant(area(state.selArea)))
     state.selArea = (tabAreas()[0] || {}).id || null; /* Beetpläne nur für Beete mit Planung */
@@ -14324,9 +14446,9 @@ function renderPlanDynBase() {
   document.getElementById('tldate').textContent = dateLabel(t);
   document.getElementById('tlkw').textContent = 'KW ' + kw(t) + ', ' + state.year;
   if (!a || !yp || !yp.rows[a.id]) {
-    document.getElementById('bedwrap').innerHTML = '';
-    document.getElementById('paneldyn').innerHTML = renderPanel(H);
-    document.getElementById('seltool').innerHTML = '';
+    setBed('');
+    setHtml(document.getElementById('paneldyn'), panelHtml(H));
+    setHtml(document.getElementById('seltool'), '');
     return;
   }
   if (isFieldArea(a)) {
@@ -14442,20 +14564,21 @@ function renderPlanDynBase() {
       body += thinStrip(lastI, lastS, lc, stripInfo(a, rows, lastI, lastS, t));
     }
     const arrowCol = '';
-    document.getElementById('bedwrap').innerHTML =
+    setBed(
       bedPanel(a, o, rollBar(a, o)) +
-      '<div class="bedgrid"><div class="labels">' +
-      labels +
-      '</div>' +
-      arrowCol +
-      '<div class="kies"><div class="bed soil" style="width:' +
-      cells * 44 +
-      'px;--r10:' +
-      (((cells * 44) / Math.max(0.5, along(a))) * PLANT_R).toFixed(1) +
-      'px">' +
-      body +
-      (state.raster ? '<div class="raster"></div>' : '') +
-      '</div></div></div>';
+        '<div class="bedgrid"><div class="labels">' +
+        labels +
+        '</div>' +
+        arrowCol +
+        '<div class="kies"><div class="bed soil" style="width:' +
+        cells * 44 +
+        'px;--r10:' +
+        (((cells * 44) / Math.max(0.5, along(a))) * PLANT_R).toFixed(1) +
+        'px">' +
+        body +
+        (state.raster ? '<div class="raster"></div>' : '') +
+        '</div></div></div>'
+    );
   } else {
     const firstI = o.rev ? rows.length - 1 : 0,
       firstS = o.rev ? 1 : -1,
@@ -14507,21 +14630,22 @@ function renderPlanDynBase() {
       cols += thinCol(a, rows, lastI, lastS, t, lc);
       vlabs += vlab(thinLabel(a, rows, lastI, lastS, t));
     }
-    document.getElementById('bedwrap').innerHTML =
+    setBed(
       bedPanel(a, o, rollBar(a, o)) +
-      '<div class="bedvert"><div class="vbedwrap"><div class="kies"><div class="bed soil vbed" style="--r10:' +
-      (((cells * 44) / Math.max(0.5, along(a))) * PLANT_R).toFixed(1) +
-      'px">' +
-      cols +
-      '</div></div><div class="vlabrow">' +
-      vlabs +
-      '</div></div></div>';
+        '<div class="bedvert"><div class="vbedwrap"><div class="kies"><div class="bed soil vbed" style="--r10:' +
+        (((cells * 44) / Math.max(0.5, along(a))) * PLANT_R).toFixed(1) +
+        'px">' +
+        cols +
+        '</div></div><div class="vlabrow">' +
+        vlabs +
+        '</div></div></div>'
+    );
     alignVLabels();
   }
   PLANT_CAP = 9;
   PLANT_ROWW = 0;
-  document.getElementById('seltool').innerHTML = selToolbar();
-  document.getElementById('paneldyn').innerHTML = renderPanel(H);
+  setHtml(document.getElementById('seltool'), selToolbar());
+  setHtml(document.getElementById('paneldyn'), panelHtml(H));
 }
 // »Kulturen löschen«: in allen Beetarten dasselbe Menü – nicht gepinnte Kulturen oder alle, je mit Anzahl (bei 0 ausgegraut)
 function bedClearSets(ar) {
@@ -14822,11 +14946,7 @@ function replacePanel(f, after) {
               (un.indexOf(c.k) >= 0 ? ' <span class="tag pin kun">nicht untergebracht</span>' : '') +
               '</div><span class="lv">' +
               lbl[c.lvl] +
-              (c.fit
-                ? ', ' +
-                  fmt(c.fit.s) +
-                  (OVERWINTER.indexOf(c.k) >= 0 && c.fit.e >= 365 ? ', überwintert bis zur Ernte im Folgejahr' : ' bis ' + fmt(c.fit.e))
-                : '') +
+              (c.fit ? ', ' + fitTxt(c.k, c.fit) : '') +
               '</span>' +
               (c.reasons.length ? '<ul class="why2">' + c.reasons.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
               (c.plus.filter(Boolean).length
@@ -15121,7 +15241,7 @@ function addPanel(f) {
     (c.wished ? prioTag(c.prio) : '') +
     '</div><span class="lv">' +
     lbl[c.lvl] +
-    (c.fit ? ', ' + fmt(c.fit.s) + ' bis ' + (c.fit.e > 365 ? fmt(c.fit.e - 365) + ' ' + (state.year + 1) : fmt(c.fit.e)) : '') +
+    (c.fit ? ', ' + fitTxt(c.k, c.fit) : '') +
     '</span>' +
     (c.plus.length ? '<span class="sub plus">' + esc(c.plus.filter((v, i, a) => a.indexOf(v) === i).join('; ')) + '</span>' : '') +
     (c.reasons.length ? '<ul class="why2">' + c.reasons.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
@@ -15158,10 +15278,10 @@ function doAddMate(k, force) {
     return;
   }
   if (!ev.fit) {
-    const o = occupancy(k) || ev.host;
+    const o = sowOcc(k) || ev.host;
     ev.fit = { s: Math.max(o.s, ev.host.s), e: Math.max(o.s, ev.host.s) + (o.e - o.s), hs: Math.max(o.s, ev.host.s) + (o.hs - o.s) };
   }
-  const occ = occupancy(k),
+  const occ = sowOcc(k),
     row = f.rows[f.i];
   const np = {
     id: newId(),
@@ -15177,6 +15297,7 @@ function doAddMate(k, force) {
     prio: prioOf(k),
     why: ['Von Hand als Partner zu ' + short(ev.host.k) + ' ergänzt.'].concat(pairNote(k, ev.host.k) ? [pairNote(k, ev.host.k) + '.'] : [])
   };
+  winterExtend(np, state.year);
   const drop = row.p
     .filter(
       q =>
@@ -15187,6 +15308,7 @@ function doAddMate(k, force) {
   ev.host.pinned = true;
   row.p.push(np);
   row.p.sort((x, y) => x.s - y.s);
+  if (np.e > 365) syncNextYears(state.year);
   const yp = yearPlan();
   yp.unplaced = (yp.unplaced || []).filter(u => u.k !== k);
   state.selP = np.id;
@@ -15836,32 +15958,33 @@ function renderHochGrid(a, yp, H, t) {
     ' cm</strong></div>' +
     (small ? '<p class="rwarn">Felder unter 25 cm sind für viele Kulturen zu klein.</p>' : '') +
     '</div>';
-  document.getElementById('bedwrap').innerHTML =
+  setBed(
     bedPanel(a, null, hochInner) +
-    '<div class="hgrid"><div class="labels hlabels">' +
-    hochLabels(a, all, t) +
-    '</div><div class="kies hkies' +
-    (a.type === 'beet' ? ' beetk' : a.type === 'gh' ? ' ghk' : '') +
-    '"><div class="woodframe"><div class="fmap' +
-    (L.path ? ' haspath' : '') +
-    '" data-aid="' +
-    a.id +
-    '" style="--bw:' +
-    W +
-    ';--bh:' +
-    Hh +
-    ';aspect-ratio:' +
-    cm(W) +
-    ' / ' +
-    cm(Hh) +
-    ';--minw:' +
-    Math.max(300, Math.round(W * 70)) +
-    'px">' +
-    tiles +
-    '</div></div></div></div>';
+      '<div class="hgrid"><div class="labels hlabels">' +
+      hochLabels(a, all, t) +
+      '</div><div class="kies hkies' +
+      (a.type === 'beet' ? ' beetk' : a.type === 'gh' ? ' ghk' : '') +
+      '"><div class="woodframe"><div class="fmap' +
+      (L.path ? ' haspath' : '') +
+      '" data-aid="' +
+      a.id +
+      '" style="--bw:' +
+      W +
+      ';--bh:' +
+      Hh +
+      ';aspect-ratio:' +
+      cm(W) +
+      ' / ' +
+      cm(Hh) +
+      ';--minw:' +
+      Math.max(300, Math.round(W * 70)) +
+      'px">' +
+      tiles +
+      '</div></div></div></div>'
+  );
   requestAnimationFrame(scaleHochIcons);
-  document.getElementById('seltool').innerHTML = '';
-  document.getElementById('paneldyn').innerHTML = renderPanel(H);
+  setHtml(document.getElementById('seltool'), '');
+  setHtml(document.getElementById('paneldyn'), panelHtml(H));
 }
 
 function fieldTitle(r, t) {
@@ -15942,7 +16065,7 @@ function autoPartners(f) {
     if (!(pairNote(k, host.k) || (HERB_HOSTS[k] && HERB_HOSTS[k].indexOf(host.k) >= 0))) return;
     const ev = evalCompanion(k, f);
     if (ev.lvl !== 'good' || !ev.fit) return;
-    const occ = occupancy(k) || ev.fit;
+    const occ = sowOcc(k) || ev.fit;
     const np = {
       id: newId(),
       k,
@@ -15956,10 +16079,12 @@ function autoPartners(f) {
       prio: prioOf(k),
       why: ['Automatisch als Partner zu ' + short(host.k) + ' eingeplant.'].concat(pairNote(k, host.k) ? [pairNote(k, host.k) + '.'] : [])
     };
+    winterExtend(np, state.year);
     row.p.push(np);
-    added.push(k);
+    added.push(np);
   });
   row.p.sort((x, y) => x.s - y.s);
+  if (!(host.e > 365) && added.some(q => q.e > 365)) syncNextYears(state.year); // überwinternder Partner: im Folgejahr als Bestand
   return added;
 }
 
@@ -16247,7 +16372,7 @@ function pastCands(a, rows, i, at) {
         reasons: [],
         plus: [q.e > 365 ? 'steht ' + y + ' als Bestand' : 'steht nur ' + at.y + ', zählt für die Fruchtfolge'],
         fit: q,
-        past: fmt(q.s) + ' ' + at.y + ' bis ' + fmt(q.e > 365 ? q.e - 365 : q.e) + (q.e > 365 ? ' ' + y : '')
+        past: spanTxt(q.s, q.e, at.y)
       });
     }
   });
@@ -16321,12 +16446,7 @@ function addFreePanelAt(a, rows, i, at) {
               prioTag(c.prio) +
               (un.indexOf(c.k) >= 0 ? ' <span class="tag pin kun">nicht untergebracht</span>' : '') +
               '</div><span class="lv">' +
-              (c.past
-                ? esc(c.past)
-                : lbl[c.lvl] +
-                  ', ' +
-                  fmt(c.fit.s) +
-                  (OVERWINTER.indexOf(c.k) >= 0 && c.fit.e >= 365 ? ', überwintert bis zur Ernte im Folgejahr' : ' bis ' + fmt(c.fit.e))) +
+              (c.past ? esc(c.past) : lbl[c.lvl] + ', ' + fitTxt(c.k, c.fit)) +
               '</span>' +
               (c.reasons.length ? '<ul class="why2">' + c.reasons.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
               (c.plus.filter(Boolean).length
@@ -16729,6 +16849,12 @@ function staleNote() {
 function selToolbar() {
   return '';
 }
+// Blatt am Handy mit Griff gleich mitzeichnen (statt nachträglich einzufügen), damit setHtml Gleiches stehen lassen kann
+const PSHEET_HANDLE =
+  '<div class="sheethandle" data-psheet-handle="1"><span></span><button class="iconbtn" data-a="psheetclose" aria-label="Schließen">✕</button></div>';
+function panelHtml(H) {
+  return (typeof isMobile === 'function' && isMobile() ? PSHEET_HANDLE : '') + renderPanel(H);
+}
 function renderPanel(H) {
   const a = area(state.selArea),
     yp = yearPlan(),
@@ -17055,6 +17181,18 @@ function gotoYear(yy) {
   save();
   render();
 }
+// Zeitraum einer Herbstpflanzung (Saatfenster im Herbst) statt des Standjahrs im Folgejahr; sonst der übliche
+function sowOcc(k) {
+  const oa = OVERWINTER.indexOf(k) >= 0 ? occFor(k) : null;
+  return oa && oa.autumn ? oa : occupancy(k);
+}
+// Termin eines Vorschlags so, wie er nach dem Einsetzen im Plan steht: Überwinterndes mit Jahr bis zur Ernte im Folgejahr (wie termTxt)
+function fitTxt(k, fit) {
+  const q = Object.assign({ k }, fit),
+    y = state.year;
+  winterExtend(q, y);
+  return spanTxt(q.s, q.e, y);
+}
 /* Eine Regel für alles Überwinternde, gleich wie es in den Plan kommt (Planung, Reihe, Flächenkompost):
    Herbstpflanzungen (OVERWINTER) stehen bis zur Ernte im Folgejahr, Wintergemüse (WINTER_END) bis ins Frühjahr; was über den 31.12. steht, ist im Folgejahr Bestand (syncNextYears beim Ändern, syncCarries beim Laden) */
 function winterExtend(p, y) {
@@ -17199,8 +17337,7 @@ function stripFit(k, at) {
 function stripCands(a, rows, i, s, at) {
   const y = state.year;
   if (at.y < y - 1) return [];
-  const span = q =>
-    fmt(q.s) + (at.y < y ? ' ' + at.y : '') + ' bis ' + fmt(q.e > 365 ? q.e - 365 : q.e) + (q.e > 365 ? ' ' + (at.y + 1) : '');
+  const span = q => spanTxt(q.s, q.e, at.y);
   return state.wish
     .filter(w => META[w.k] && kind(w.k) === 'reihe' && !PERENNIAL_ROW[w.k])
     .map(w => {
@@ -17217,12 +17354,11 @@ function stripCands(a, rows, i, s, at) {
     .filter(Boolean)
     .sort((x, z) => x.prio - z.prio || x.k.localeCompare(z.k, 'de'));
 }
-function addStrip(k0) {
+function addStrip(k) {
   const yp = yearPlan(),
     a = area(state.selArea),
     rows = yp.rows[a.id],
     { i, s } = state.selStrip,
-    k = k0 || (state.bk && !PERENNIAL_ROW[state.bk] ? state.bk : ''),
     y = state.year;
   if (!k || PERENNIAL_ROW[k]) return;
   const at = addAt('S' + i + '_' + s),
@@ -17253,7 +17389,7 @@ function addStrip(k0) {
     if (np.e > 365) syncNextYears(y);
   }
   if (!wished(k) && GD_KINDS.indexOf(k) < 0) state.wish.push({ k, prio: 2 });
-  /* Gründüngung ist Bodenpflege, kein Anbauwunsch */ state.bk = '';
+  /* Gründüngung ist Bodenpflege, kein Anbauwunsch */
   state.addAt = null;
   state.addFreeOpen = false;
   state.planStale = true;
@@ -17431,7 +17567,7 @@ function swapPanel(k) {
     rowWord(c.area) +
     ' ' +
     rowNo(c.area, c.i) +
-    (c.fit ? ', ' + fmt(c.fit.s) + ' bis ' + fmt(c.fit.e) : '') +
+    (c.fit ? ', ' + fitTxt(k, c.fit) : '') +
     '</span>' +
     (c.plus.filter(Boolean).length
       ? '<span class="sub plus">' +
@@ -17602,7 +17738,7 @@ function mateUnplacedPanel(k) {
     rowWord(c.area) +
     ' ' +
     rowNo(c.area, c.i) +
-    (c.fit ? ', ' + fmt(c.fit.s) + ' bis ' + (c.fit.e > 365 ? fmt(c.fit.e - 365) + ' ' + (state.year + 1) : fmt(c.fit.e)) : '') +
+    (c.fit ? ', ' + fitTxt(k, c.fit) : '') +
     '</span>' +
     (c.plus.length ? '<span class="sub plus">' + esc(c.plus.filter((v, i, a) => a.indexOf(v) === i).join('; ')) + '</span>' : '') +
     (c.reasons.length ? '<ul class="why2">' + c.reasons.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
@@ -17649,7 +17785,7 @@ function doMateFor(k, hid, force) {
     );
     return;
   }
-  const occ = occupancy(k) || { s: f.p.s, e: f.p.e, hs: f.p.hs },
+  const occ = sowOcc(k) || { s: f.p.s, e: f.p.e, hs: f.p.hs },
     fit = ev.fit || { s: Math.max(occ.s, f.p.s), e: Math.min(occ.e, f.p.e), hs: Math.min(occ.hs, f.p.e) },
     row = f.rows[f.i],
     yp = yearPlan();
@@ -17672,6 +17808,7 @@ function doMateFor(k, hid, force) {
       )
       .concat(pairNote(k, f.p.k) ? [pairNote(k, f.p.k) + '.'] : [])
   };
+  winterExtend(np, state.year);
   const drop = row.p
     .filter(
       q => q !== f.p && !(q.mix && q.host === f.p.id) && !q.sys && !q.line && !q.pinned && !q.bestand && !q.carry && overlap(q, np, 1)
@@ -17681,6 +17818,7 @@ function doMateFor(k, hid, force) {
   f.p.pinned = true;
   row.p.push(np);
   row.p.sort((x, y) => x.s - y.s);
+  if (np.e > 365) syncNextYears(state.year);
   yp.unplaced = (yp.unplaced || []).filter(u => u.k !== k);
   state.mateK = null;
   state.swapK = null;
@@ -18060,8 +18198,32 @@ function gardenListsHtml() {
     winterSection()
   );
 } // Rubrik »Hinweise« im Blatt neutral wie die beiden anderen; die Farbe zeigt der runde Knopf
+// Ergebnis merken, solange sich Garten, Pläne, Auswahl, Einstellungen und Datum nicht ändern (wird je Zeichnen der Gartenansicht mehrfach gebraucht)
+function stateMemo(name, fn) {
+  const key =
+      gardenSnap() +
+      JSON.stringify([
+        state.year,
+        state.t,
+        todayDoy(),
+        new Date().getFullYear(),
+        state.wish,
+        state.garden,
+        state.calHide,
+        state.calIdeal,
+        state.done,
+        state.noGD
+      ]),
+    m = (stateMemo.c = stateMemo.c || {})[name];
+  if (m && m.key === key) return m.v;
+  const v = fn();
+  stateMemo.c[name] = { key, v };
+  return v;
+}
 function gardenHintState() {
-  const rank = { conf: 0, warn: 1, hint: 2 };
+  return stateMemo('ghs', gardenHintStateCalc);
+}
+function gardenHintStateCalc() {
   const H = hints(),
     raw = state.items
       .flatMap(itemHintsRaw)
@@ -18789,11 +18951,7 @@ function planMobilePost() {
   if (!pd || !pd.classList || !pd.querySelector) return;
   pd.classList.toggle('sheet', mob);
   pd.classList.toggle('open', mob && !!state.mSheet);
-  if (mob && !pd.querySelector('[data-psheet-handle]'))
-    pd.insertAdjacentHTML(
-      'afterbegin',
-      '<div class="sheethandle" data-psheet-handle="1"><span></span><button class="iconbtn" data-a="psheetclose" aria-label="Schließen">✕</button></div>'
-    );
+  if (mob && !pd.querySelector('[data-psheet-handle]')) pd.insertAdjacentHTML('afterbegin', PSHEET_HANDLE);
   let ov = document.getElementById('psheetov');
   if (mob && state.mSheet) {
     if (!ov) {
@@ -19216,7 +19374,7 @@ function fitTail(kies, lbls) {
   if (grid && lbls && !grid.querySelector(':scope > .lbltog'))
     grid.insertAdjacentHTML(
       'afterbegin',
-      '<button class="lbltog" data-a="lbltog" aria-label="' +
+      '<button class="lbltog" data-post="1" data-a="lbltog" aria-label="' +
         (state.lblOpen ? 'Namen ausblenden' : 'Namen einblenden') +
         '" aria-expanded="' +
         !!state.lblOpen +
@@ -19394,6 +19552,7 @@ function bedPanBar(kies0) {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'bedpos';
+    bar.dataset.post = '1'; // nachträglich eingesetzt: setHtml nimmt es vor dem Abgleich heraus
     bar.innerHTML =
       '<div class="bp-row"><button class="iconbtn bp-arr" data-a="bpstep" data-d="-1" aria-label="Beet nach links schieben">‹</button><div class="bp-track" aria-hidden="true"><div class="bp-line"></div><div class="bp-win"></div></div><button class="iconbtn bp-arr" data-a="bpstep" data-d="1" aria-label="Beet nach rechts schieben">›</button></div><div class="bp-cap"><span class="bp-txt"></span><span class="bp-len"></span></div>' +
       (state.bedPanSeen ? '' : '<div class="bp-hint">← mit dem Finger verschieben →</div>');
@@ -21698,7 +21857,7 @@ function tourPaint(force) {
       'Moin und willkommen bei Gröönkram! Bevor es losgeht: Wo liegt dein Garten? Mit deiner Postleitzahl stimmen Sonnenstand, Frosttermine und Wetter.';
     btns =
       '<div class="wsloc"><input data-f="plz" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="Postleitzahl" aria-label="Postleitzahl" value="' +
-      esc(state.garden.plz || '') +
+      escRaw(state.garden.plz || '') +
       '"><button class="btn" data-a="tourlocsearch">Ort suchen</button></div><button class="btn ghost" data-a="tourlocskip">Später</button>';
   } else if (k === 'intro') {
     text =
@@ -24002,21 +24161,19 @@ function gIcon(k, cx, cy, size) {
     const v = ic.vb.split(/[ ,]+/).map(Number),
       pad = Math.max(v[2], v[3]) * 0.3;
     ic.f = (Math.max(v[2], v[3]) + 2 * pad) / Math.max(v[2], v[3]);
-    ic.url =
-      'data:image/svg+xml,' +
-      encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
-          (v[0] - pad) +
-          ' ' +
-          (v[1] - pad) +
-          ' ' +
-          (v[2] + 2 * pad) +
-          ' ' +
-          (v[3] + 2 * pad) +
-          '">' +
-          ic.inner +
-          '</svg>'
-      );
+    ic.url = svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
+        (v[0] - pad) +
+        ' ' +
+        (v[1] - pad) +
+        ' ' +
+        (v[2] + 2 * pad) +
+        ' ' +
+        (v[3] + 2 * pad) +
+        '">' +
+        ic.inner +
+        '</svg>'
+    );
   } // als Bild: einmal gezeichnet, beliebig oft verwendet
   if (ic.off) {
     cx -= ic.off[0] * size;
@@ -24344,7 +24501,9 @@ function gardenSVG(opt) {
           gh: true,
           h: a.height || 2,
           svg:
-            '<g pointer-events="none" opacity=".8"' +
+            '<g data-gid="area:' + // Dach gehört zur Fläche: zieht beim schnellen Ziehen mit (Marty, 7.12.2026: blieb als durchsichtige Kopie stehen)
+            a.id +
+            '" pointer-events="none" opacity=".8"' +
             rotG(a) +
             '><rect x="' +
             a.x +
@@ -24688,7 +24847,13 @@ function gardenSVG(opt) {
         .map(pth => {
           const isSel = isS('path:' + pth.id),
             bw = pth.bw || st.bw;
-          return lineSvg(pth.pts, bw, lineRadii(pth, bw, st), isSel ? EDITC : st.edge, isSel ? 0.2 : 0.08, ' pointer-events="none"');
+          return (
+            '<g data-gid="path:' + // Rand gehört zum Weg: zieht beim schnellen Ziehen mit
+            pth.id +
+            '">' +
+            lineSvg(pth.pts, bw, lineRadii(pth, bw, st), isSel ? EDITC : st.edge, isSel ? 0.2 : 0.08, ' pointer-events="none"') +
+            '</g>'
+          );
         })
         .join('') +
       ps
@@ -24739,7 +24904,9 @@ function gardenSVG(opt) {
             (opt.id || '') +
             '"><path d="' +
             d +
-            '"/></clipPath><g pointer-events="none" clip-path="url(#wjoin' +
+            '"/></clipPath><g data-gid="path:' +
+            pth.id +
+            '" pointer-events="none" clip-path="url(#wjoin' +
             k++ +
             (opt.id || '') +
             ')">' +
@@ -26474,6 +26641,41 @@ function fmtMon(d) {
   const dt = new Date(2025, 0, 1 + ((d - 1) % 365));
   return m[dt.getMonth()];
 }
+// Feinschieben: Knopf in der Auswahlkarte, darunter die vier Pfeile (je Tipp 5 cm, gedrückt halten wiederholt)
+const ICON_NUDGE =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
+function nudgeBtn() {
+  return (
+    '<button class="pbtn icon pnudgebtn' +
+    (state.uiNudge ? ' on' : '') +
+    '" data-a="gnudge" aria-pressed="' +
+    !!state.uiNudge +
+    '" title="Feinschieben" aria-label="Feinschieben ' +
+    (state.uiNudge ? 'schließen' : 'öffnen') +
+    '">' +
+    ICON_NUDGE +
+    '</button>'
+  );
+}
+function nudgeRow() {
+  if (!state.uiNudge) return '';
+  const ar = (d, lbl, path) =>
+    '<button class="pbtn icon" data-nudge="' +
+    d +
+    '" aria-label="' +
+    lbl +
+    '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+    path +
+    '"/></svg></button>';
+  return (
+    '<div class="pnudge" role="group" aria-label="Feinschieben">' +
+    ar('l', '5 cm nach links', 'M15 5l-7 7 7 7') +
+    ar('u', '5 cm nach oben', 'M5 15l7-7 7 7') +
+    ar('d', '5 cm nach unten', 'M5 9l7 7 7-7') +
+    ar('r', '5 cm nach rechts', 'M9 5l7 7-7 7') +
+    '<span class="sub">5 cm je Tipp</span></div>'
+  );
+}
 function popHtmlBase() {
   const ss = selSet();
   if (!pathDraft && ss.length > 1) {
@@ -26490,7 +26692,11 @@ function popHtmlBase() {
     return (
       '<div class="gpop compact editpop multipop" role="toolbar" aria-label="Mehrere ausgewählt"><div class="prow pnamerow"><strong class="pttl">' +
       els.length +
-      ' ausgewählt</strong><span class="sub">gemeinsam ziehen oder an den Griffen verschieben und drehen</span></div><div class="prow pacts"><button class="pbtn" data-a="gcopy">Kopieren</button><button class="pbtn danger icon" data-a="gdel" title="Löschen" aria-label="Alle löschen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div>'
+      ' ausgewählt</strong><span class="sub">gemeinsam ziehen oder an den Griffen verschieben und drehen</span></div><div class="prow pacts"><button class="pbtn" data-a="gcopy">Kopieren</button>' +
+      nudgeBtn() +
+      '<button class="pbtn danger icon" data-a="gdel" title="Löschen" aria-label="Alle löschen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>' +
+      nudgeRow() +
+      '</div>'
     );
   } // Fang sitzt nur in der Leiste unten
   if (pathDraft)
@@ -26539,7 +26745,7 @@ function popHtmlBase() {
       ' vergrößern">+</button></div>'
     );
   };
-  const name = v => '<input class="pname" data-g="name" value="' + esc(v) + '" aria-label="Name">';
+  const name = v => '<input class="pname" data-g="name" value="' + escRaw(v) + '" aria-label="Name">';
   if (se.t === 'area') {
     head = name(el.name) + (el.type === 'misch' ? '' : '');
     fields =
@@ -26655,7 +26861,10 @@ function popHtmlBase() {
         RULER +
         '<span>Maße</span></button>'
       : '') +
-    '<button class="pbtn" data-a="gcopy" title="Kopieren (Strg+D)">Kopieren</button><button class="pbtn danger icon" data-a="gdel" title="Löschen (Entf)" aria-label="Löschen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>' +
+    '<button class="pbtn" data-a="gcopy" title="Kopieren (Strg+D)">Kopieren</button>' +
+    nudgeBtn() +
+    '<button class="pbtn danger icon" data-a="gdel" title="Löschen (Entf)" aria-label="Löschen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>' +
+    nudgeRow() +
     roofRow +
     (fields && state.uiMasse ? '<div class="pmasse">' + fields + '</div>' : '') +
     ihHtml +
@@ -26776,7 +26985,7 @@ function baseSettings(withSite, bare) {
   const g = state.garden;
   const fields =
     '<div class="fgrid">' +
-    (withSite ? '<label class="fwide">Name des Gartens<input data-f="name" value="' + esc(g.name) + '"></label>' : '') +
+    (withSite ? '<label class="fwide">Name des Gartens<input data-f="name" value="' + escRaw(g.name) + '"></label>' : '') +
     '<label>Grundstück Breite (m)<input data-f="plotW" type="number" min="5" max="80" step="0.5" value="' +
     g.plotW +
     '"></label>' +
@@ -27426,6 +27635,7 @@ function rerenderEditor() {
   if (cw) cw.innerHTML = compassSvg();
   // Werkzeug-Knopf bleibt auch bei einer Auswahl ; Öffnen schließt die Karte
   if (typeof renderSnapPop === 'function') renderSnapPop();
+  if (typeof nudgeGuides === 'function') nudgeGuides();
 }
 
 // ---------- Früchte als Symbol für Bäume und Obststräucher
@@ -29695,6 +29905,14 @@ document.addEventListener('click', e => {
           0
         );
     }
+  } else if (a === 'gnudge') {
+    state.uiNudge = !state.uiNudge;
+    save();
+    rerenderEditor();
+    if (typeof isMobile === 'function' && isMobile() && state.gsel)
+      setTimeout(() => {
+        if (state.gsel && document.querySelector('#gpopwrap .gpop')) selShowAboveCard();
+      }, 80);
   } else if (a === 'gmasse') {
     state.uiMasse = !state.uiMasse;
     save();
@@ -30296,11 +30514,6 @@ document.addEventListener('change', e => {
       save();
       render();
     }
-  }
-  if (t.dataset.c === 'bk') {
-    state.bk = t.value;
-    save();
-    renderPlanDyn();
   }
   if (t.dataset.c === 'wishmethod') {
     const k = t.dataset.k,
@@ -30989,13 +31202,171 @@ function fastDrag(gids, ref) {
   }
   const W = state.garden.plotW,
     H = state.garden.plotH;
-  gl.innerHTML = snapGuides
-    .map(g =>
-      g[0] === 'x'
-        ? '<line pointer-events="none" x1="' + g[1] + '" y1="-0.5" x2="' + g[1] + '" y2="' + (H + 0.5) + '" class="guide"/>'
-        : '<line pointer-events="none" x1="-0.5" y1="' + g[1] + '" x2="' + (W + 0.5) + '" y2="' + g[1] + '" class="guide"/>'
-    )
-    .join('');
+  gl.innerHTML =
+    snapGuides
+      .map(g =>
+        g[0] === 'x'
+          ? '<line pointer-events="none" x1="' + g[1] + '" y1="-0.5" x2="' + g[1] + '" y2="' + (H + 0.5) + '" class="guide"/>'
+          : '<line pointer-events="none" x1="-0.5" y1="' + g[1] + '" x2="' + (W + 0.5) + '" y2="' + g[1] + '" class="guide"/>'
+      )
+      .join('') + distGuides(gids, drag.fast);
+}
+// Abstände beim Ziehen (Marty, 7.12.2026): zum nächsten Nachbarn in jeder Richtung (Beete, Bauten, Bäume und Sträucher, Mauern, Hecken,
+// Zäune, Wege) und zur Grundstücksgrenze, bis 10 m; Linie mit Maß in fester Bildschirmgröße
+function distGuides(gids, cache) {
+  const W = state.garden.plotW,
+    H = state.garden.plotH,
+    own = new Set(gids),
+    els = gids.map(getEl).filter(x => x && x.el && x.t !== 'item');
+  const mov = els.length ? els : gids.map(getEl).filter(x => x && x.el);
+  if (!mov.length) return '';
+  const bs = mov.map(x => elBox(x.el)),
+    B = {
+      x0: Math.min(...bs.map(b => b.x0)),
+      y0: Math.min(...bs.map(b => b.y0)),
+      x1: Math.max(...bs.map(b => b.x1)),
+      y1: Math.max(...bs.map(b => b.y1))
+    };
+  if (!cache.nb) {
+    const nb = [];
+    state.areas.forEach(a => own.has('area:' + a.id) || nb.push(elBox(a)));
+    state.objects.forEach(o => own.has('obj:' + o.id) || nb.push(elBox(o)));
+    state.items.forEach(it => own.has('item:' + it.id) || kind(it.k) !== 'obst' || PILL[it.k] || nb.push(elBox(it)));
+    (state.paths || []).forEach(l => {
+      if (own.has('path:' + l.id) || !l.pts) return;
+      const r = (l.bw || (PATHDEF[l.kind || 'weg'] || { bw: 0.3 }).bw) / 2;
+      for (let i = 0; i < l.pts.length - 1; i++) {
+        const a = l.pts[i],
+          b = l.pts[i + 1],
+          n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.2));
+        for (let k = 0; k <= n; k++) {
+          const x = a[0] + ((b[0] - a[0]) * k) / n,
+            y = a[1] + ((b[1] - a[1]) * k) / n;
+          nb.push({ x0: x - r, x1: x + r, y0: y - r, y1: y + r });
+        }
+      }
+    });
+    cache.nb = nb;
+  }
+  const best = { l: null, r: null, u: null, d: null },
+    take = (k, d, lo, hi) => {
+      if (d < 0.05 || d > 10) return; // unter 5 cm: liegt an (das zeigen die Fanglinien)
+      if (!best[k] || d < best[k].d - 1e-6) best[k] = { d, m: (lo + hi) / 2 };
+    };
+  cache.nb.forEach(b => {
+    if (b.x0 < B.x1 - 0.001 && b.x1 > B.x0 + 0.001 && b.y0 < B.y1 - 0.001 && b.y1 > B.y0 + 0.001) return; // überlappt: kein Abstand
+    const oy0 = Math.max(B.y0, b.y0),
+      oy1 = Math.min(B.y1, b.y1),
+      ox0 = Math.max(B.x0, b.x0),
+      ox1 = Math.min(B.x1, b.x1);
+    if (oy1 > oy0) {
+      if (b.x0 >= B.x1 - 0.001) take('r', b.x0 - B.x1, oy0, oy1);
+      if (b.x1 <= B.x0 + 0.001) take('l', B.x0 - b.x1, oy0, oy1);
+    }
+    if (ox1 > ox0) {
+      if (b.y0 >= B.y1 - 0.001) take('d', b.y0 - B.y1, ox0, ox1);
+      if (b.y1 <= B.y0 + 0.001) take('u', B.y0 - b.y1, ox0, ox1);
+    }
+  });
+  take('r', W - B.x1, B.y0, B.y1); // Grundstücksgrenze
+  take('l', B.x0, B.y0, B.y1);
+  take('d', H - B.y1, B.x0, B.x1);
+  take('u', B.y0, B.x0, B.x1);
+  const ppm = gPPM(),
+    fs = 12 / ppm,
+    out = [];
+  Object.keys(best).forEach(k => {
+    const o = best[k];
+    if (!o) return;
+    const hz = k === 'l' || k === 'r',
+      a = hz ? [k === 'r' ? B.x1 : B.x0 - o.d, o.m] : [o.m, k === 'd' ? B.y1 : B.y0 - o.d],
+      b = hz ? [a[0] + o.d, o.m] : [o.m, a[1] + o.d],
+      cx = (a[0] + b[0]) / 2,
+      cy = (a[1] + b[1]) / 2;
+    out.push(
+      '<line class="distg" x1="' +
+        a[0] +
+        '" y1="' +
+        a[1] +
+        '" x2="' +
+        b[0] +
+        '" y2="' +
+        b[1] +
+        '"/><text class="distlbl" x="' +
+        (hz ? cx : cx + fs * 0.5) +
+        '" y="' +
+        (hz ? cy - fs * 0.45 : cy + fs * 0.35) +
+        '" font-size="' +
+        fs +
+        '"' +
+        (hz ? ' text-anchor="middle"' : '') +
+        '>' +
+        String(Math.round(o.d * 10) / 10).replace('.', ',') +
+        ' m</text>'
+    );
+  });
+  return '<g pointer-events="none" class="distgs">' + out.join('') + '</g>';
+}
+// Feinschieben (Marty, 7.12.2026): Gewähltes in 5-cm-Schritten mit Pfeilen versetzen, ohne Finger-Zittern. Gleiche Regeln wie beim Ziehen:
+// Pflanzen des Beets ziehen mit, Grundstücksrand hält an, Gartenpflanzen gehören zur Fläche unter ihrer Mitte; kein Fang, sonst springt es zurück
+const NUDGE = 0.05;
+function nudgeSel(dx, dy) {
+  const ms = selSet()
+    .map(getEl)
+    .filter(x => x && x.el && !x.el.locked);
+  if (!ms.length) {
+    if (selSet().length) lockedToast();
+    return false;
+  }
+  const inG = new Set(ms.map(m => m.el)),
+    pos = el => JSON.stringify([el.x, el.y, el.pts]),
+    mem = ms.map(m => ({
+      m,
+      x: m.el.x,
+      y: m.el.y,
+      p0: pos(m.el),
+      items: m.t === 'area' ? snapItems(m.el).filter(s => !inG.has(s.it)) : null
+    }));
+  mem.forEach(o => shiftEl(o.m.el, [dx, dy]));
+  const pc = plotClamp(mem.map(o => o.m.el));
+  if (pc[0] || pc[1]) mem.forEach(o => shiftEl(o.m.el, pc));
+  mem.forEach(o => {
+    if (o.m.el.pts) o.m.el.pts = o.m.el.pts.map(q => [r1(q[0]), r1(q[1])]);
+    if (o.x !== undefined) {
+      o.m.el.x = r1(o.m.el.x);
+      o.m.el.y = r1(o.m.el.y);
+    }
+  });
+  if (!mem.some(o => pos(o.m.el) !== o.p0)) return false; // steht am Grundstücksrand
+  mem.forEach(o => {
+    if (o.items && o.x !== undefined) shiftSnapped(o.items, o.m.el.x - o.x, o.m.el.y - o.y);
+    if (o.m.t === 'item') {
+      const el = o.m.el;
+      el.auto = false;
+      if (isFrame(el) && !frameOk(el)) {
+        el.x = o.x;
+        el.y = o.y;
+      } // Mitte käme auf Weg, Gebäude …: bleibt stehen statt zu springen
+      assignHost(el);
+    }
+  });
+  if (state.grpFrame && state.grpFrame.key === selSet().join(',') && state.grpFrame.c)
+    state.grpFrame.c = [state.grpFrame.c[0] + dx, state.grpFrame.c[1] + dy];
+  gardenChanged(ms.some(o => o.t !== 'item' || isFrame(o.el)));
+  editorRender();
+  return true;
+}
+// Abstände wie beim Ziehen, solange das Feinschieben offen ist
+function nudgeGuides() {
+  const sv = document.querySelector('svg.gsvg.edit');
+  if (!sv || !state.uiNudge || !state.gEdit || !selSet().length || (drag && drag.fast)) return;
+  let gl = sv.querySelector('g.fastguides');
+  if (!gl) {
+    gl = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    gl.setAttribute('class', 'fastguides');
+    sv.appendChild(gl);
+  }
+  gl.innerHTML = distGuides(selSet(), {});
 }
 function startGroupDrag(p) {
   const members = selSet()
@@ -31313,11 +31684,11 @@ document.addEventListener('pointerdown', e => {
     if (!se || !se.el || !se.el.pts) return;
     let i = +h.dataset.h.slice(1);
     // Eckpunkt (Marty, 7.12.2026): erstes Antippen wählt ihn (weiß mit Minus), zweites Antippen ohne Ziehen löscht ihn, Ziehen verschiebt
+    // Plus in der Mitte: Ziehen setzt dort einen neuen Eckpunkt; nur Antippen wirkt wie Antippen der Linie (wählt, was darunter liegt) – sonst entstünde beim erneuten Antippen einer Pflanzreihe ungewollt ein Punkt
     const del = h.dataset.h[0] === 'v' && state.pathV === i && se.el.pts.length > 2;
     if (h.dataset.h[0] === 'm') {
-      const P = se.el.pts;
-      P.splice(i + 1, 0, [r1((P[i][0] + P[i + 1][0]) / 2), r1((P[i][1] + P[i + 1][1]) / 2)]);
-      i = i + 1;
+      drag = { kind: 'vertex', el: se.el, i, moved: false, del: false, ins: true, hnd: true };
+      return;
     }
     state.pathV = i;
     drag = { kind: 'vertex', el: se.el, i, moved: false, del };
@@ -31334,7 +31705,7 @@ document.addEventListener('pointerdown', e => {
   if (h && h.dataset.h === 'mv' && selEl() && selEl().el && selEl().el.pts) {
     const se = selEl();
     state.pathV = null;
-    drag = { kind: 'movepath', el: se.el, p0: p, pts0: se.el.pts.map(q => q.slice()), moved: false };
+    drag = { kind: 'movepath', el: se.el, p0: p, pts0: se.el.pts.map(q => q.slice()), moved: false, hnd: true };
     return;
   }
   if (h && h.dataset.h === 'rot' && selSet().length > 1) {
@@ -31379,7 +31750,8 @@ document.addEventListener('pointerdown', e => {
       a0: Math.atan2(p[1] - c[1], p[0] - c[0]),
       pts0: se.el.pts ? se.el.pts.map(q => q.slice()) : null,
       ang0: se.el.ang || 0,
-      moved: false
+      moved: false,
+      hnd: true
     };
     return;
   }
@@ -31395,7 +31767,8 @@ document.addEventListener('pointerdown', e => {
         moved: false,
         ox: se.el.x,
         oy: se.el.y,
-        oa: se.el.area
+        oa: se.el.area,
+        hnd: true
       };
     return;
   } // Verschiebe-Punkt
@@ -31404,6 +31777,7 @@ document.addEventListener('pointerdown', e => {
     const se = selEl();
     drag = {
       kind: hk === 'plot' ? 'plot' : hk === 'r' ? 'radius' : hk === 'rot' ? 'rotate' : hk === 'p1' || hk === 'p2' ? 'pill' : 'resize',
+      hnd: hk !== 'plot',
       c0: se && se.el && se.el.w !== undefined ? ctr(se.el) : null,
       rot0: se && se.el ? se.el.rot || 0 : 0,
       lw: se && se.el ? se.el.w : 0,
@@ -31500,7 +31874,9 @@ document.addEventListener('pointerdown', e => {
       drag = { kind: 'pan', x: e.clientX, y: e.clientY, sl: w.scrollLeft, st: w.scrollTop, w, tapSel: gid };
       return;
     }
+    const same = prevUnder(e);
     setSel([gid]);
+    if (same) holdView();
     if (getEl(gid).el.locked) {
       rerenderEditor();
       return;
@@ -31537,6 +31913,21 @@ document.addEventListener('pointerdown', e => {
 let DOWN = null;
 document.addEventListener('pointerdown', e => (DOWN = [e.clientX, e.clientY]), true);
 // Erneutes Antippen des Gewählten wählt das Element darunter (Marty, 6.12.2026), reihum: Pflanze → Beet → Rasen → wieder die Pflanze
+// Reihum wählen hält die Ansicht still: kein Heran- und Wegzoomen auf die neue Auswahl, sonst rutscht das Ziel unter dem Finger weg
+function holdView() {
+  if (typeof editFocus === 'function') editFocus.last = state.gsel;
+  if (typeof ensureSelVisible === 'function') ensureSelVisible.last = state.gsel;
+}
+// Liegt das bisher allein Gewählte unter dem Finger, ist das Antippen ein Weiterschalten an derselben Stelle (z. B. vom Beet zurück zur Pflanze darauf)
+function prevUnder(e) {
+  const g0 = selSet().length === 1 ? state.gsel : null;
+  return (
+    !!g0 &&
+    document
+      .elementsFromPoint(e.clientX, e.clientY)
+      .some(n => n.closest && ((n.closest('svg.gsvg.edit [data-gid]') || {}).dataset || {}).gid === g0)
+  );
+}
 function cycleBelow(e, gid) {
   const ids = [];
   document.elementsFromPoint(e.clientX, e.clientY).forEach(n => {
@@ -31546,6 +31937,7 @@ function cycleBelow(e, gid) {
   const i = ids.indexOf(gid);
   if (i < 0 || ids.length < 2) return false;
   setSel([ids[(i + 1) % ids.length]]);
+  holdView();
   state.pathV = null;
   rerenderEditor();
   return true;
@@ -31565,7 +31957,12 @@ document.addEventListener('pointermove', e => {
     return;
   }
   if (!drag) return;
-  if (!drag.moved && /^(move|movepath|group|vertex)$/.test(drag.kind) && DOWN && Math.hypot(e.clientX - DOWN[0], e.clientY - DOWN[1]) < 6)
+  if (
+    !drag.moved &&
+    (drag.hnd || /^(move|movepath|group|vertex)$/.test(drag.kind)) &&
+    DOWN &&
+    Math.hypot(e.clientX - DOWN[0], e.clientY - DOWN[1]) < 6
+  )
     return;
   if (drag.kind === 'plant' || drag.kind === 'palette') {
     if (drag.touch) return;
@@ -31741,6 +32138,13 @@ document.addEventListener('pointermove', e => {
     return;
   }
   if (drag.kind === 'vertex') {
+    if (drag.ins) {
+      const P = drag.el.pts,
+        j = drag.i;
+      P.splice(j + 1, 0, [r1((P[j][0] + P[j + 1][0]) / 2), r1((P[j][1] + P[j + 1][1]) / 2)]);
+      drag.i = state.pathV = j + 1;
+      drag.ins = false;
+    }
     const pts = drag.el.pts,
       i = drag.i;
     let q = snapPt(p, drag.el.bw || drag.el.d || 0, drag.el);
@@ -32090,7 +32494,8 @@ document.addEventListener('pointerup', e => {
   drag = null;
   snapGuides = [];
   if (d.lp) clearTimeout(d.lp);
-  if ((d.kind === 'move' || d.kind === 'movepath') && !d.moved && d.cyc && cycleBelow(e, d.cyc)) return;
+  // Erneut antippen wählt das Element darunter – auch wenn der Finger einen Griff des Gewählten trifft (Verschiebe-Punkt in der Mitte, Kantengriffe), denn am Handy liegen die Griffe oft über kleinen Pflanzen
+  if (!d.moved && (d.cyc || (d.hnd && selSet().length === 1)) && cycleBelow(e, d.cyc || state.gsel)) return;
   if (d.kind === 'marquee') {
     const tiny = marquee && Math.abs(marquee.x1 - marquee.x0) + Math.abs(marquee.y1 - marquee.y0) < 8 / gPPM();
     marquee = null;
@@ -32142,9 +32547,10 @@ document.addEventListener('pointerup', e => {
         return;
       }
     }
-    /* Gartenlaube wie ein Beet: Antippen betritt sie direkt (Marty, 5.12.2026) */ /* Beet mit Planung: in der Gartenansicht direkt in den Beetplan (Marty, 5.12.2026); im Garten-Editor wird es ausgewählt */ setSel(
-      [d.tapSel]
-    );
+    /* Gartenlaube wie ein Beet: Antippen betritt sie direkt (Marty, 5.12.2026) */ /* Beet mit Planung: in der Gartenansicht direkt in den Beetplan (Marty, 5.12.2026); im Garten-Editor wird es ausgewählt */ const same =
+      state.gEdit && prevUnder(e);
+    setSel([d.tapSel]);
+    if (same) holdView();
     rerenderEditor();
     return;
   }
@@ -32217,9 +32623,16 @@ document.addEventListener('pointerup', e => {
     state.pathV = null;
     gardenChanged(true);
     editorRender();
-  } else if (d.kind === 'vertex') rerenderEditor();
-  else rerenderEditor();
+  } else if (d.kind === 'vertex') {
+    // Plus nur angetippt, darunter nichts zum Weiterschalten: einmal je Sitzung sagen, wie ein Punkt entsteht
+    if (d.ins && !d.moved && !plusHintShown && typeof planToast === 'function') {
+      plusHintShown = true;
+      planToast('Plus ziehen setzt einen neuen Punkt.');
+    }
+    rerenderEditor();
+  } else rerenderEditor();
 });
+let plusHintShown = false;
 window.addEventListener('resize', () => {
   const ae = document.activeElement,
     typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
@@ -32857,6 +33270,48 @@ function calTodayEnter(from) {
     state.calPrevYear = null;
   }
 }
+
+// Pfeile des Feinschiebens: Antippen einen Schritt, gedrückt halten wiederholt. Schritte kurz hintereinander (auch das Halten) sind ein Rückgängig-Schritt
+const nudgeRun = { tm: 0, last: 0, key: '' };
+function nudgeStep(d) {
+  const v = { l: [-NUDGE, 0], r: [NUDGE, 0], u: [0, -NUDGE], d: [0, NUDGE] }[d];
+  if (!v) return false;
+  const now = performance.now(),
+    key = selSet().join(','),
+    merge = now - nudgeRun.last < 1500 && key === nudgeRun.key,
+    n0 = undoStack.length,
+    ok = nudgeSel(v[0], v[1]);
+  if (ok && merge && undoStack.length === n0 + 1) {
+    undoStack.pop();
+    if (typeof updateUndo === 'function') updateUndo();
+  }
+  nudgeRun.last = now;
+  nudgeRun.key = key;
+  return ok;
+}
+function nudgeStop() {
+  clearTimeout(nudgeRun.tm);
+  nudgeRun.tm = 0;
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('[data-nudge]');
+  if (!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  e.preventDefault();
+  nudgeStop();
+  const d = b.dataset.nudge;
+  if (!nudgeStep(d)) return;
+  const rep = delay =>
+    (nudgeRun.tm = setTimeout(() => {
+      if (nudgeStep(d)) rep(90);
+      else nudgeStop();
+    }, delay));
+  rep(450);
+});
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, nudgeStop));
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-nudge]');
+  if (b && e.detail === 0) nudgeStep(b.dataset.nudge); // Tastatur (Enter/Leertaste): ein Schritt
+});
 // ---------- Notbremse: tritt ein unerwarteter Fehler auf, bietet die App an, die Daten zu sichern und neu zu laden
 let errShown = false;
 // Fehlerprotokoll: die letzten 15 Meldungen bleiben im Gerät, damit sie sich als Fehlerbericht weitergeben lassen
@@ -34131,7 +34586,7 @@ function vsheetBack(sh) {
   d.id = 'vsheetback';
   d.setAttribute('aria-hidden', 'true');
   d.setAttribute('inert', '');
-  d.innerHTML = g.html
+  d.innerHTML = (g.node ? g.node.outerHTML : g.html)
     .replace(/\bid="([^"]+)"/g, 'id="bk-$1"')
     .replace(/url\(#([^)]+)\)/g, 'url(#bk-$1)')
     .replace(/href="#([^"]+)"/g, 'href="#bk-$1"');
