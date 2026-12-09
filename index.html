@@ -59,7 +59,10 @@ button{cursor:pointer}
 .line{position:absolute;left:0;right:0;top:-4px;height:8px;opacity:.95}
 .cell{width:44px;height:44px;position:relative;flex:0 0 auto}
 /* was »dazwischen« steht (zu einer Dauerkultur, Kräuter-Mitsaat), klein zwischen zwei Pflanzen der Hauptkultur (Marty, 8.12.2026) */
-.cell > .mate, .fic > .mate{position:absolute;top:0;bottom:0;left:calc(50% * var(--mk, 1));width:100%;pointer-events:none;z-index:3;transform:scale(.6);transform-origin:50% 85%}
+.cell > img.plant{translate:var(--sx, 0px) var(--sy, 0px)}
+.cell > .mate{left:0 !important;translate:var(--mtx, 50%) var(--mty, 0px)}
+.col > .cell > .mate{translate:var(--mtx, 0px) var(--mty, 50%)}
+.cell > .mate, .fic > .mate{position:absolute;top:0;bottom:0;left:50%;width:100%;pointer-events:none;z-index:3;transform:scale(.6);transform-origin:50% 85%}
 .seedline{position:absolute;left:7px;top:22px;width:30px;border-top:3px dotted #F0DDB0}
 .mulchspot{position:absolute;left:7px;top:14px;width:30px;height:16px;border-radius:8px}
 .raster{position:absolute;pointer-events:none;background-image:linear-gradient(to right,rgba(250,240,210,.30) 1px,transparent 1px),linear-gradient(to bottom,rgba(250,240,210,.30) 1px,transparent 1px);background-size:88px 88px}
@@ -2007,8 +2010,10 @@ body.kbopen #wormsheet.locsheet{display:block !important;bottom:var(--kb, 0px) !
 /* ---------- Bauteil: ftile ---------- */
 @media (max-width: 760px){body.bedfit #bedwrap .hkies.bedpan .ftile .fk{font-size:calc(10px * var(--fz, 1)) !important;top:auto !important;bottom:calc(2px * var(--fz, 1)) !important;left:calc(3px * var(--fz, 1)) !important;right:calc(3px * var(--fz, 1)) !important;transform:none !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;text-align:left}}
 /* Beschriftungen in den Feldern immer lesbar über den Pflanzenbildern */
-/* Feld- und Reihennummer: dasselbe runde Schild an derselben Stelle wie in der Auspflanzen-Karte (.pinfo.fld .pib), damit beim Umschalten nichts springt (Marty, 8.12.2026); 22 px auf dem Bildschirm über --pz (Beet-Zoom) */
-#bedwrap .ftile .fname{position:absolute !important;z-index:8 !important;left:7px !important;top:50% !important;right:auto !important;bottom:auto !important;transform:translateY(-50%) !important;min-width:calc(22px / var(--pz, 1));height:calc(22px / var(--pz, 1));padding:0 calc(4px / var(--pz, 1)) !important;border-radius:calc(11px / var(--pz, 1)) !important;background:#5a4a32 !important;color:#fff !important;text-shadow:none !important;font-weight:800 !important;font-size:calc(12px / var(--pz, 1)) !important;line-height:calc(22px / var(--pz, 1)) !important;text-align:center;box-sizing:border-box;pointer-events:none}
+/* Feld- und Reihennummer: dasselbe runde Schild an derselben Stelle wie in der Auspflanzen-Karte (.pinfo.fld .pib), damit beim Umschalten nichts springt (Marty, 8.12.2026); 22 px und 7 px Rand auf dem Bildschirm über --pz (Beet-Zoom) */
+#bedwrap .ftile .fname{position:absolute !important;z-index:8 !important;left:calc(7px / var(--pz, 1)) !important;top:50% !important;right:auto !important;bottom:auto !important;transform:translateY(-50%) !important;min-width:calc(22px / var(--pz, 1));height:calc(22px / var(--pz, 1));padding:0 calc(4px / var(--pz, 1)) !important;border-radius:calc(11px / var(--pz, 1)) !important;background:#5a4a32 !important;color:#fff !important;text-shadow:none !important;font-weight:800 !important;font-size:calc(12px / var(--pz, 1)) !important;line-height:calc(22px / var(--pz, 1)) !important;text-align:center;box-sizing:border-box;pointer-events:none}
+/* hohe schmale Felder: Nummer unten mittig, wie das Schild der hochkant gestellten Karte (Marty, 9.12.2026) */
+#bedwrap .ftile.tall .fname{left:50% !important;top:auto !important;bottom:calc(9px / var(--pz, 1)) !important;transform:translateX(-50%) !important}
 .ftile:has(.marker){overflow:visible}
 /* Marker rechts oben über der Feldecke */
 .ftile .marker{top:calc(-10px / var(--pz,1));right:calc(-10px / var(--pz,1));z-index:9 !important}
@@ -2121,6 +2126,9 @@ svg.gsvg .editsel .sdash{stroke-dasharray:10px 6px}
 .fmap .ftile.soil{background-position:0 0,4px 6px}
 .fmap .ftile .ficons.fillgrid .fic .seedline{position:absolute !important;left:12% !important;right:12% !important;width:auto !important;bottom:30% !important;top:auto !important;transform:none !important}
 .fmap .ftile .ficons.rowline:has(.rl2){flex-direction:column}
+/* senkrechte Reihen mit zwei Pflanzlinien: die Linien stehen nebeneinander, jede läuft senkrecht (vorher quer gestapelt, die Bilder wurden riesig; Fund Testgarten 8.12.2026) */
+.fmap .ftile .ficons.rowline.vert:has(.rl2){flex-direction:row;align-items:stretch}
+.fmap .ftile .ficons.rowline.vert .rl2{flex-direction:column;min-width:0}
 .fmap .ftile .ficons.rowline .fic .seedline{position:absolute !important;left:10% !important;right:10% !important;width:auto !important;bottom:35% !important;top:auto !important;transform:none !important}
 .beetk .fmap .ftile.soil{background-color:#4E2C16 !important;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 0.6 0.6%22%3E%3Crect width=%220.6%22 height=%220.6%22 fill=%22%234E2C16%22/%3E%3Cellipse cx=%220.471%22 cy=%220.017%22 rx=%220.034%22 ry=%220.028%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.466%22 cy=%220.01%22 rx=%220.031%22 ry=%220.025%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.456%22 cy=%220.001%22 r=%220.01%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.471%22 cy=%220.617%22 rx=%220.034%22 ry=%220.028%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.466%22 cy=%220.61%22 rx=%220.031%22 ry=%220.025%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.456%22 cy=%220.601%22 r=%220.01%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.328%22 cy=%220.491%22 rx=%220.026%22 ry=%220.021%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.324%22 cy=%220.486%22 rx=%220.024%22 ry=%220.019%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.317%22 cy=%220.48%22 r=%220.008%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.279%22 cy=%220.166%22 rx=%220.038%22 ry=%220.03%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.273%22 cy=%220.158%22 rx=%220.034%22 ry=%220.027%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.262%22 cy=%220.149%22 r=%220.011%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.444%22 cy=%22-0.016%22 rx=%220.032%22 ry=%220.026%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.44%22 cy=%22-0.023%22 rx=%220.029%22 ry=%220.023%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.43%22 cy=%22-0.031%22 r=%220.01%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.444%22 cy=%220.584%22 rx=%220.032%22 ry=%220.026%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.44%22 cy=%220.577%22 rx=%220.029%22 ry=%220.023%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.43%22 cy=%220.569%22 r=%220.01%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.396%22 cy=%220.461%22 rx=%220.037%22 ry=%220.03%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.39%22 cy=%220.453%22 rx=%220.033%22 ry=%220.027%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.379%22 cy=%220.444%22 r=%220.011%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.441%22 cy=%220.028%22 rx=%220.024%22 ry=%220.019%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.438%22 cy=%220.024%22 rx=%220.021%22 ry=%220.017%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.43%22 cy=%220.018%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.441%22 cy=%220.628%22 rx=%220.024%22 ry=%220.019%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.438%22 cy=%220.624%22 rx=%220.021%22 ry=%220.017%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.43%22 cy=%220.618%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.49%22 cy=%220.434%22 rx=%220.032%22 ry=%220.026%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.485%22 cy=%220.427%22 rx=%220.029%22 ry=%220.023%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.476%22 cy=%220.419%22 r=%220.01%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.081%22 cy=%220.403%22 rx=%220.024%22 ry=%220.02%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.077%22 cy=%220.398%22 rx=%220.022%22 ry=%220.018%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.07%22 cy=%220.392%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.052%22 cy=%220.396%22 rx=%220.024%22 ry=%220.019%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.049%22 cy=%220.391%22 rx=%220.021%22 ry=%220.017%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.042%22 cy=%220.385%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.652%22 cy=%220.396%22 rx=%220.024%22 ry=%220.019%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.649%22 cy=%220.391%22 rx=%220.021%22 ry=%220.017%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.642%22 cy=%220.385%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.188%22 cy=%220.051%22 rx=%220.023%22 ry=%220.018%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.184%22 cy=%220.046%22 rx=%220.021%22 ry=%220.017%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.177%22 cy=%220.04%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.188%22 cy=%220.651%22 rx=%220.023%22 ry=%220.018%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.184%22 cy=%220.646%22 rx=%220.021%22 ry=%220.017%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.177%22 cy=%220.64%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.04%22 cy=%220.092%22 rx=%220.042%22 ry=%220.033%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.034%22 cy=%220.084%22 rx=%220.038%22 ry=%220.03%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.021%22 cy=%220.073%22 r=%220.013%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.64%22 cy=%220.092%22 rx=%220.042%22 ry=%220.033%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.634%22 cy=%220.084%22 rx=%220.038%22 ry=%220.03%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.621%22 cy=%220.073%22 r=%220.013%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.451%22 cy=%220.269%22 rx=%220.024%22 ry=%220.019%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.448%22 cy=%220.264%22 rx=%220.021%22 ry=%220.017%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.441%22 cy=%220.258%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.431%22 cy=%220.322%22 rx=%220.02%22 ry=%220.016%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.428%22 cy=%220.318%22 rx=%220.018%22 ry=%220.015%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.422%22 cy=%220.313%22 r=%220.006%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.326%22 cy=%22-0.033%22 rx=%220.021%22 ry=%220.017%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.323%22 cy=%22-0.037%22 rx=%220.019%22 ry=%220.015%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.316%22 cy=%22-0.042%22 r=%220.006%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Cellipse cx=%220.326%22 cy=%220.567%22 rx=%220.021%22 ry=%220.017%22 fill=%22%232E1A0C%22/%3E%3Cellipse cx=%220.323%22 cy=%220.563%22 rx=%220.019%22 ry=%220.015%22 fill=%22%235E3620%22/%3E%3Ccircle cx=%220.316%22 cy=%220.558%22 r=%220.006%22 fill=%22%239A6A3E%22 opacity=%22.55%22/%3E%3Ccircle cx=%220.435%22 cy=%220.206%22 r=%220.007%22 fill=%22%239A6A3E%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.174%22 cy=%220.289%22 r=%220.006%22 fill=%22%239A6A3E%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.051%22 cy=%220.016%22 r=%220.01%22 fill=%22%232E1A0C%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.047%22 cy=%220.194%22 r=%220.007%22 fill=%22%232E1A0C%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.249%22 cy=%220.546%22 r=%220.006%22 fill=%22%239A6A3E%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.571%22 cy=%220.166%22 r=%220.006%22 fill=%22%232E1A0C%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.482%22 cy=%220.364%22 r=%220.009%22 fill=%22%232E1A0C%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.504%22 cy=%220.085%22 r=%220.006%22 fill=%22%239A6A3E%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.026%22 cy=%220.234%22 r=%220.008%22 fill=%22%239A6A3E%22 opacity=%22.7%22/%3E%3Ccircle cx=%220.471%22 cy=%220.466%22 r=%220.007%22 fill=%22%232E1A0C%22 opacity=%22.7%22/%3E%3C/svg%3E") !important}
 /* Felder (Hochbeet, Gewächshaus): Pflanzenbild behält sein Seitenverhältnis und füllt das Feld. Bisher blieb das Bild 48 px breit,
@@ -2135,6 +2143,8 @@ svg.gsvg .editsel .sdash{stroke-dasharray:10px 6px}
 /* Gemüse-Beet mit Pfad: keine dunkle Linie zwischen Pfad und Kies am Beetrand */
 .beetk .woodframe .fmap.haspath{box-shadow:none}
 .fmap .ftile .ficons.rowline:not(.vert) .fic .plant{left:50% !important;right:auto !important;margin:0 !important;translate:-50% 0}
+/* senkrechte Reihen: das Bild richtet sich nach der Reihenbreite, nicht nach dem Abstand längs der Reihe (sonst riesig bei weitem Pflanzabstand; Fund Testgarten 9.12.2026) */
+.fmap .ftile .ficons.rowline.vert .fic .plant, .fmap .ftile .ficons.rowline.vert .rl2 .fic .plant{width:112.8% !important;height:auto !important;left:50% !important;right:auto !important;top:50% !important;bottom:auto !important;margin:0 !important;translate:-50% -55%}
 /* Beet-Editor offen: Beetplan-Blatt und andere Blätter darunter ausblenden, sonst verdecken sie die Werkzeugleiste */
 /* Beet-Editor: Beetfläche als eigene Ebene – Kacheln (z-index nach Pflanzenhöhe) dürfen nie über Leiste und Fenster ragen */
 /* Handy: angedocktes Blatt eines angetippten Elements liegt über der Gartenleiste – die Leiste darunter ausblenden statt verdeckt stehen lassen */
@@ -2244,7 +2254,8 @@ details.addfree[open] > summary.btn{border-radius:var(--r-ctl) var(--r-ctl) 0 0 
 .seg2, .seg2.sm{min-height:var(--h-s) !important}
 [data-a="vsheetclose"], .vsheetclose{width:var(--h-s) !important;height:var(--h-s) !important;min-width:var(--h-s) !important}
 .gstep{height:var(--h-s) !important;width:var(--h-s) !important}
-.seg2:not(.sm) > button, .seg2.sm > button, .seg2 > button.on{min-height:var(--h-s) !important;height:var(--h-s) !important}
+.seg2.sm > button{min-height:var(--h-s) !important;height:var(--h-s) !important}
+.seg2:not(.sm) > button{min-height:0 !important;height:calc(var(--h-s) - 8px) !important}
 button.stp[data-a="gstep"]{height:var(--h-s) !important;min-height:var(--h-s) !important;width:var(--h-s) !important}
 .bedpanel > summary, .plmore > summary, .rowmore > summary, .ghintsheet summary, [data-a="pdate"]{min-height:var(--h-s) !important;display:flex;align-items:center}
 [data-a="pdate"]{display:inline-flex}}
@@ -2254,7 +2265,7 @@ button.stp[data-a="gstep"]{height:var(--h-s) !important;min-height:var(--h-s) !i
 /* ---------- Bauteil: yearbar ---------- */
 @media (max-width: 760px){.main > header.top > :not(.ttl):not(.setbtn):not(.yearbar){grid-column:1 / -1;justify-self:center}}
 /* Jahreswahl (Marty, 4.12.2026): ein gemeinsamer Rahmen in der Farbe der Hauptknöpfe, Pfeile und Jahr ohne eigenen Rahmen */
-.yearbar{background:var(--brand) !important;border:1px solid var(--brand) !important;color:var(--onbrand, #fff) !important;border-radius:var(--r-ctl) !important;gap:0 !important;padding:0 !important;overflow:hidden}
+.yearbar{background:var(--brand) !important;border:0 !important;color:var(--onbrand, #fff) !important;border-radius:var(--r-ctl) !important;gap:0 !important;padding:0 !important;overflow:hidden}
 .yearbar strong{color:var(--onbrand, #fff) !important;min-width:56px;text-align:center}
 .yearbar .iconbtn{background:transparent !important;border:0 !important;box-shadow:none !important;color:var(--onbrand, #fff) !important}
 .yearbar .iconbtn:disabled{opacity:.4 !important}
@@ -2346,8 +2357,8 @@ svg.gsvg .distlbl{font-family:"Nunito Sans",sans-serif;font-weight:700;fill:#3A2
 /* ---------- Bauteil: Auspflanzen-Karten (Marty, 8.12.2026); Schrift fest 12 px auf dem Bildschirm über --pz (Kehrwert des Beet-Zooms, fitInfo); Abstand zum Rand über margin, nicht über top/bottom: im gezoomten Beet (zoom) liegen sonst die Karten versetzt – helle Karte über jeder Reihe, jedem Streifen und Feld, über die ganze Länge, links der Reihentyp; Knopf rechts über der Zeitleiste */
 .infobtn{display:inline-flex;margin:0 0 8px auto;align-items:center;gap:6px;height:var(--h-s, 36px);padding:0 14px;border-radius:var(--r-ctl, 12px);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;z-index:2}
 .infobtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.pinfo{position:absolute;inset:0;margin:3px 4px;z-index:5;display:flex;align-items:center;gap:8px;padding:0 8px 0 5px;border-radius:8px;background:rgba(250,245,232,.95);color:#2b2418;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;font-size:calc(12px * var(--pz, 1));line-height:1.2;overflow:hidden}
-.pinfo.strip{margin:2px 4px}
+.pinfo{position:absolute;inset:0;margin:calc(3px * var(--pz, 1)) calc(4px * var(--pz, 1));z-index:5;display:flex;align-items:center;gap:calc(8px * var(--pz, 1));padding:0 calc(8px * var(--pz, 1)) 0 calc(5px * var(--pz, 1));border-radius:calc(8px * var(--pz, 1));background:rgba(250,245,232,.95);color:#2b2418;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;font-size:calc(12px * var(--pz, 1));line-height:1.2;overflow:hidden}
+.pinfo.strip{margin:calc(2px * var(--pz, 1)) calc(4px * var(--pz, 1))}
 .pinfo .pib{flex:0 0 auto;min-width:calc(22px * var(--pz, 1));height:calc(22px * var(--pz, 1));padding:0 calc(4px * var(--pz, 1));border-radius:calc(11px * var(--pz, 1));color:#fff;font-weight:800;font-size:calc(12px * var(--pz, 1));line-height:calc(22px * var(--pz, 1));text-align:center;box-sizing:border-box}
 .pinfo.strip .pib{min-width:calc(26px * var(--pz, 1));height:calc(18px * var(--pz, 1));line-height:calc(18px * var(--pz, 1));font-size:calc(10.5px * var(--pz, 1))}
 .pinfo .pit{display:flex;flex-direction:column;min-width:0;width:0;flex:1 1 auto;overflow:hidden}
@@ -2359,27 +2370,30 @@ svg.gsvg .distlbl{font-family:"Nunito Sans",sans-serif;font-weight:700;fill:#3A2
 .pinfo.strip{line-height:1.1;padding-top:0;padding-bottom:0}
 /* Teile der zweiten Zeile (Tiefe, Abstand, Hinweis) mit sichtbarem Abstand, so groß wie zwischen Rille/Horst und Pfeil (Marty, 8.12.2026, 21:04: vorher 1,4 em, Gurke zu breit); Hinweise kursiv, als eigene Zeile wie hinter der zweiten (Marty, 8.12.2026) */
 .pinfo .pv + .pv{margin-inline-start:.5em}
-.pinfo svg.ar{width:.95em;height:.95em;vertical-align:-.1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.pinfo .pib svg.ar{width:.9em;height:.9em;stroke-width:2;vertical-align:-.08em}
+.pinfo svg.ar{width:.95em;height:.85em;vertical-align:baseline;position:relative;top:.08em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.pinfo .pib svg.ar{width:.9em;height:.85em;stroke-width:2}
 /* senkrechte Karten: die Schrift liegt quer, die Pfeile drehen mit */
-.vbed .pinfo svg.ar{transform:rotate(90deg)}
+.vbed .pinfo svg.ar, .pinfo.vtx svg.ar{transform:rotate(90deg)}
 .pinfo .pih{font-style:italic}
+.pinfo .pvx, .pinfo.mv .pnx{display:none}
+.pinfo.mv .pvx{display:inline}
 .pinfo .pf{margin-inline-end:.5em}
 .pinfo .pds, .pinfo .pd.kurz .pdl{display:none}
 .pinfo .pd.kurz .pds{display:inline}
 .pinfo .pi3{color:#4a4033;font-style:italic;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pinfo .pi3.off{display:none}
-.pinfo .pin.wrap, .pinfo .pi2.wrap, .pinfo .pi3.wrap{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+/* Umbruch nur zwischen Wörtern; passt ein Wort nicht, bleibt die Zeile einzeilig mit »…« (vorher Buchstabe für Buchstabe; Fund Testgarten 8.12.2026) */
+.pinfo .pin.wrap, .pinfo .pi2.wrap, .pinfo .pi3.wrap{white-space:normal;overflow-wrap:normal;text-overflow:clip}
 .pinfo.strip .pit{gap:0}
-.pinfo.fld{margin:3px;padding:3px 5px 3px 4px;gap:5px}
+.pinfo.fld{margin:calc(3px * var(--pz, 1));padding:calc(3px * var(--pz, 1)) calc(5px * var(--pz, 1)) calc(3px * var(--pz, 1)) calc(4px * var(--pz, 1));gap:calc(5px * var(--pz, 1))}
 .pinfo.fld .pib{background:#5a4a32}
-.vbed .pinfo{margin:4px 3px;writing-mode:vertical-rl;transform:rotate(180deg);flex-direction:row;padding:5px 0 8px}
+.vbed .pinfo, .pinfo.vtx{margin:calc(4px * var(--pz, 1)) calc(3px * var(--pz, 1));writing-mode:vertical-rl;transform:rotate(180deg);flex-direction:row;padding:calc(5px * var(--pz, 1)) 0 calc(8px * var(--pz, 1))}
 /* senkrechte Karten: die Textspalte wächst in Schreibrichtung (senkrecht), nicht in der Breite auf 0 (Fund 8.12.2026: Karten blieben leer) */
-.vbed .pinfo .pit{width:auto;height:0;min-height:0}
+.vbed .pinfo .pit, .pinfo.vtx .pit{width:auto;height:0;min-height:0}
 /* Reihentyp-Schild in senkrechten Reihen: rund an der Reihe, am Streifen längs zum Pfeil (Marty, 8.12.2026); Maße hier physisch senkrecht */
-.vbed .pinfo .pib{width:calc(22px * var(--pz, 1));min-width:0;height:auto;min-height:calc(22px * var(--pz, 1));padding:calc(4px * var(--pz, 1)) 0;line-height:calc(22px * var(--pz, 1))}
+.vbed .pinfo .pib, .pinfo.vtx .pib{width:calc(22px * var(--pz, 1));min-width:0;height:auto;min-height:calc(22px * var(--pz, 1));padding:calc(4px * var(--pz, 1)) 0;line-height:calc(22px * var(--pz, 1))}
 .vbed .pinfo.strip .pib{width:calc(18px * var(--pz, 1));min-height:calc(26px * var(--pz, 1));line-height:calc(18px * var(--pz, 1))}
-.vbed .pinfo.strip{margin:4px 2px}
+.vbed .pinfo.strip{margin:calc(4px * var(--pz, 1)) calc(2px * var(--pz, 1))}
 body.v-plan .infobtn{position:fixed;right:12px;margin:0;bottom:calc(68px + env(safe-area-inset-bottom, 0px) + var(--tlh, 57px) + 10px);z-index:46}
 .planwrap.inhouse .infobtn{display:none}
 .ftile:has(.pinfo) > .fname{display:none}
@@ -2390,6 +2404,33 @@ body.v-plan .infobtn{position:fixed;right:12px;margin:0;bottom:calc(68px + env(s
 /* umlaufender Schatten: beim Blättern auch an der Seitenkante sichtbar, das Blatt liegt erkennbar über dem nächsten (Marty, 8.12.2026) */
 .turnpage.lifted > main{box-shadow:0 0 22px rgba(0,0,0,.32),0 0 4px rgba(0,0,0,.18)}
 body.vsheetmode main.vsheet{touch-action:pan-y}
+
+/* große Auspflanzen-Karte (Marty, 9.12.2026): über dem Beet, oberhalb der Zeitleiste und des Knopfs »Auspflanzen«, voller Text in 16 px */
+#infobig{position:fixed;left:max(12px, env(safe-area-inset-left, 0px));right:max(12px, env(safe-area-inset-right, 0px));bottom:calc(var(--tlh, 64px) + 140px);z-index:60;background:#f5efe1;color:#2a241c;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:10px 12px 12px;font-size:16px;line-height:1.35}
+#infobig.oben{bottom:auto;top:calc(env(safe-area-inset-top, 0px) + 72px)}
+#infobig .ibhead{display:flex;align-items:center;gap:10px;min-height:44px}
+#infobig .ibb{display:inline-block;min-width:28px;height:28px;line-height:28px;padding:0 6px;border-radius:14px;color:#fff;font-weight:800;font-size:15px;text-align:center;box-sizing:border-box}
+#infobig .ibctr{color:#5b5245;font-weight:600}
+#infobig .ibx{margin-left:auto}
+#infobig .ibbody{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit}
+#infobig .ib1{font-weight:800}
+#infobig .pv + .pv{margin-inline-start:.6em}
+#infobig .ib3{font-style:italic}
+#infobig .ibhint{color:#6b6255;font-size:13.5px;margin-top:4px}
+#infobig svg.ar{width:.95em;height:.85em;position:relative;top:.08em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* zu enge Auspflanzen-Karte: nur Name (»nur«) oder nur Nummer (»leer«), dazu das gemeinsame Aufklapp-Dreieck; offen gedreht (Marty, 9.12.2026) */
+.pinfo .pdd{display:none}
+.pinfo.eng .pdd{display:block;position:absolute;right:calc(16px * var(--pz, 1));top:50%;translate:0 -50%;margin:0;width:calc(9px * var(--pz, 1));height:calc(7.8px * var(--pz, 1));-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:transform .15s}
+.vbed .pinfo.eng .pdd, .pinfo.vtx.eng .pdd{right:auto;top:auto;left:50%;bottom:calc(16px * var(--pz, 1));translate:-50% 0}
+.pinfo.eng.auf .pdd{transform:rotate(180deg)}
+.pinfo.eng .pit{padding-inline-end:calc(29px * var(--pz, 1))}
+.pinfo.eng.nur .pi2, .pinfo.eng.nur .pi3, .pinfo.eng.nur .pic, .pinfo.eng.nur .pct, .pinfo.eng.nur .pnx{display:none}
+.pinfo.eng.leer .pit{visibility:hidden}
+.pinfo.leer:not(.eng) .pit{visibility:hidden}
+.pinfo.eng.unten .pit{padding-inline-end:0}
+.pinfo.eng.unten .pi2, .pinfo.eng.unten .pi3{padding-inline-end:calc(22px * var(--pz, 1))}
+.pinfo.eng.stapel .pdd{right:auto;bottom:auto;translate:-50% 0}
+#plantoast, #undotoast{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -2437,7 +2478,7 @@ const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Augu
 const MONS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const STORE = 'groeoenkram-v1',
   STORE_OLD = ['beetplaner-proto-v2']; // Speicherplatz im Browser; alte Namen werden einmalig übernommen
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.1';
 let RESCUE = null,
   FRESH = false,
   NEWS_SHOW = null; // FRESH: erster Start ohne gespeicherte Daten // Rohtext gespeicherter Daten, die sich nicht lesen ließen: wird nie überschrieben, bis die Nutzerin entscheidet
@@ -3466,6 +3507,13 @@ function defaults() {
 let state;
 // Neu in dieser Version: einmal nach dem Update gezeigt (nur die wichtigsten Punkte)
 const NEWS = {
+  '1.9.1': [
+    'Auspflanzen-Karten zeigen beim Säen den Saatabstand und bei Horsten die Samen je Horst, beim Pflanzen die Pflanztiefe, auch in Feldern den Abstand. Doppelte Hinweise sind gestrichen.',
+    'Passt eine Karte nicht, zeigt sie Name oder Nummer mit einem Dreieck; Antippen öffnet eine große Karte mit allem. Schmale hohe Felder zeigen ihre Karte hochkant.',
+    'Methode je Satz: Im Katalog wählst du für jeden Satz, ob du vorziehst, kaufst oder direkt säst, etwa Gurke erst vorgezogen, dann direkt gesät.',
+    'Meldungen auf dunklem Grund lassen sich zur Seite wegwischen.',
+    'Behoben: Breite Beete ließen sich nicht seitlich rollen, Wischen blätterte gleich zum nächsten Beet; jetzt rollt das Beet, geblättert wird an seinem Ende. Umschalter wie Woche/Jahr saßen schief, schmale Reihen zeigten einzelne Riesenbilder, Texte brachen mitten im Wort um.'
+  ],
   '1.9.0': [
     'Auspflanzen: Der Knopf mit der Schaufel im Beetplan zeigt über jeder Reihe, jedem Streifen und Feld, was du setzt: Anzahl, Tiefe, Abstand und einen Hinweis zum Pflanzen, gut lesbar. Antippen schaltet zur nächsten Kultur.',
     'Zur Seite wischen blättert im Beetplan zum nächsten Beet, alphabetisch. Die Zeitleiste steht beim Öffnen auf heute, ab November auf dem nächsten Gartenjahr.',
@@ -10879,7 +10927,8 @@ function kindLabel(k) {
   return kd === 'obst' && NUSS.indexOf(k) >= 0 ? 'Nussbaum oder Nussstrauch' : KIND_LABEL[kd] || '';
 }
 function methodSelects(k) {
-  const n = 1,
+  // je Satz eine Methode, z. B. Gurke vorziehen und im zweiten Satz direkt säen (Marty, 9.12.2026, Weg A); Zahl der Sätze aus dem Bedarf
+  const n = kind(k) === 'reihe' ? baseSets(k) : 1,
     opt = sel =>
       methodOptions(k)
         .map(
@@ -13764,21 +13813,22 @@ const SOW = {
   "Inkarnatklee": ["breitwürfig", "1 cm einharken", "keine", "", "Gartenpraxis"],
   "Buchweizen": ["breitwürfig", "2–3 cm einharken", "keine", "", "Gartenpraxis"]
 };
+// Abstand in der Reihe; wo der Hinweis der Pflanzwerte einen anderen Wert nennt, gilt der geringere (Marty, 9.12.2026: Endivie, Fenchel, Radicchio, Romanasalat, Zuckerhut, Ringelblume, Buschbohne, Erbsen angeglichen)
 const SPACING = {
   'Aubergine': [50, 'P'],
   'Blumenkohl': [50, 'P'],
   'Brokkoli': [45, 'P'],
-  'Buschbohne': [40, 'H', '4–6 Bohnen je Horst'],
+  'Buschbohne': [30, 'H', '4–6 Bohnen je Horst'],
   'Chili': [40, 'P'],
   'Chinakohl': [35, 'P'],
   'Eissalat': [35, 'P'],
-  'Endivie': [35, 'P'],
-  'Erbse, Pal-/Schal-': [4, 'S'],
-  'Erbse, Mark-': [4, 'S'],
-  'Erbse, Zucker-': [4, 'S'],
-  'Erbse, Winter-': [4, 'S'],
+  'Endivie': [25, 'P'],
+  'Erbse, Pal-/Schal-': [2, 'S'],
+  'Erbse, Mark-': [2, 'S'],
+  'Erbse, Zucker-': [2, 'S'],
+  'Erbse, Winter-': [2, 'S'],
   'Feldsalat': [3, 'S'],
-  'Fenchel': [30, 'P'],
+  'Fenchel': [20, 'P'],
   'Feuerbohne': [50, 'H', '2–3 Bohnen je Stange'],
   'Frühlingszwiebel': [2, 'S'],
   'Grünkohl': [50, 'P'],
@@ -13806,11 +13856,11 @@ const SPACING = {
   'Portulak (Sommer-)': [5, 'S'],
   'Postelein (Winterportulak)': [5, 'S'],
   'Puffbohne / Ackerbohne': [15, 'S'],
-  'Radicchio': [30, 'P'],
+  'Radicchio': [20, 'P'],
   'Radieschen': [3, 'S'],
   'Rettich, Sommer-': [10, 'S'],
   'Rettich, Winter-': [15, 'S'],
-  'Romanasalat': [30, 'P'],
+  'Romanasalat': [25, 'P'],
   'Rosenkohl': [50, 'P'],
   'Rote Bete': [10, 'S'],
   'Rotkohl (Blaukraut)': [50, 'P'],
@@ -13827,7 +13877,7 @@ const SPACING = {
   'Weißkohl, spät': [50, 'P'],
   'Wirsing': [45, 'P'],
   'Zucchini': [100, 'P'],
-  'Zuckerhut': [30, 'P'],
+  'Zuckerhut': [20, 'P'],
   'Zuckermais': [30, 'P'],
   'Zwiebel, Saat- (Sommer)': [5, 'S'],
   'Zwiebel, Saat- (Winter)': [5, 'S'],
@@ -13849,7 +13899,7 @@ const SPACING = {
   'Koriander': [10, 'S'],
   'Kresse': [2, 'S'],
   'Majoran': [20, 'P'],
-  'Ringelblume': [30, 'P'],
+  'Ringelblume': [20, 'P'],
   'Kapuzinerkresse': [50, 'P'],
   'Gelbsenf': [0, 'F'],
   'Phacelia': [0, 'F'],
@@ -14265,7 +14315,19 @@ const PLANT_DEPTH = {
   Pflücksalat: 'Ballen halb aus der Erde',
   Endivie: 'Ballen halb aus der Erde',
   Radicchio: 'Ballen halb aus der Erde',
-  Zuckerhut: 'Ballen halb aus der Erde'
+  Zuckerhut: 'Ballen halb aus der Erde',
+  // sonst gesäte Kulturen als Jungpflanze: Tiefe aus der Gartenpraxis (Marty, 9.12.2026: »Da ist die Info zur Tiefe elementar«)
+  Chinakohl: 'Ballen ebenerdig',
+  Fenchel: 'Ballen ebenerdig',
+  Mangold: 'Ballen ebenerdig',
+  'Pak Choi / Asiasalate': 'Ballen ebenerdig',
+  'Rote Bete': 'Ballen ebenerdig',
+  Soja: 'Ballen ebenerdig',
+  'Zwiebel, Saat- (Sommer)': 'Ballen ebenerdig',
+  Buschbohne: 'Ballen ebenerdig',
+  Feuerbohne: 'Ballen ebenerdig',
+  Stangenbohne: 'Ballen ebenerdig',
+  Zuckermais: 'Ballen ebenerdig'
 };
 function infoStanding(p) {
   return !!(p.carry || ((PERENNIAL_ROW[p.k] || p.perm) && p.since !== undefined && p.since < state.year));
@@ -14285,8 +14347,11 @@ function infoHow(p) {
   if (!w) return { d: '', seed: sown };
   const [art, tiefe] = w,
     seedArt = !!SEED_ART[art];
-  if (sown && art === 'pflanzen') return { d: '', seed: true }; // vorgezogene Kultur, diesmal direkt gesät: keine Pflanztiefe
-  if (!sown && seedArt) return { d: PLANT_DEPTH[p.k] ? '↓ ' + PLANT_DEPTH[p.k] : '', seed: false }; // gesäte Kultur, diesmal als Jungpflanze
+  if (sown && art === 'pflanzen') {
+    const z = SOW_DIRECT[p.k]; // vorgezogene Kultur, diesmal direkt gesät: Saattiefe, wenn bekannt
+    return { d: z ? (z[0] ? z[0] + ' ' : '') + '↓ ' + z[1] : '', seed: true };
+  }
+  if (!sown && (seedArt || art === 'Horst')) return { d: PLANT_DEPTH[p.k] ? '↓ ' + PLANT_DEPTH[p.k] : '', seed: false }; // gesäte Kultur, diesmal als Jungpflanze (auch Horst: Bohnen, Mais)
   const form = /^(Rille|Horst|Loch|breitwürfig)$/.test(art) ? art + ' ' : '';
   return {
     d: form + '↓ ' + (tiefe === '0' ? 'nur andrücken' : tiefe),
@@ -14309,14 +14374,56 @@ const CARD_UNIT = {
   Bleichspargel: 'Kronen',
   Meerrettich: 'Fechser'
 };
+const CARD_UNIT_ONE = {
+  Knollen: 'Knolle',
+  Zehen: 'Zehe',
+  Zwiebeln: 'Zwiebel',
+  Teilstücke: 'Teilstück',
+  Kronen: 'Krone',
+  Fechser: 'Fechser'
+};
 // Samen je Horst oder Loch, aus den Abständen bzw. freigegebenen Pflanzwerten
 // Stangenbohne 5–8 (Wagner S. 39, Marty 8.12.2026)
-const SEEDS_PER = { Buschbohne: '4–6', Feuerbohne: '2–3', Stangenbohne: '5–8', Zuckermais: '2–3', Kapuzinerkresse: '2–3' };
+const SEEDS_PER = {
+  Buschbohne: '4–6',
+  Feuerbohne: '2–3',
+  Stangenbohne: '5–8',
+  Zuckermais: '2–3',
+  Kapuzinerkresse: '2–3',
+  Gurke: '4–6',
+  Kürbis: '2–3',
+  Zucchini: '3',
+  Blumenkohl: '2–3',
+  Grünkohl: '2–3',
+  'Neuseeländer Spinat': '2–3'
+};
+// Direktsaat einer sonst gepflanzten Kultur: Saatform und -tiefe aus dem Hinweis der Pflanzwerte (Marty, 9.12.2026: »Da sollte auch die Tiefe stehen wenn wir sie kennen«)
+// Werte mit »Gartenpraxis« ohne Beleg in den Pflanzwerten (Marty, 9.12.2026: »Die muss ich nicht sichten«)
+// prettier-ignore
+const SOW_DIRECT = {
+  Gurke: ['Horst', '2 cm'], Kürbis: ['Horst', '2–3 cm'], Zucchini: ['Horst', '2–3 cm'], Basilikum: ['Rille', 'kaum bedecken'],
+  Blumenkohl: ['Horst', '1–2 cm', 'Gartenpraxis'], Grünkohl: ['Horst', '1–2 cm', 'Gartenpraxis'], 'Neuseeländer Spinat': ['Horst', '1–2 cm', 'Gartenpraxis'],
+  Eissalat: ['Rille', '0,5–1 cm', 'Gartenpraxis'], Kohlrabi: ['Rille', '1 cm', 'Gartenpraxis']
+};
+// Saatabstand in der Rille, cm: in der Auspflanzen-Karte steht beim Säen der Abstand der Samen, nicht der nach dem Vereinzeln (Marty, 9.12.2026)
+// Erbsen aus den Pflanzwerten, alle übrigen Gartenpraxis
+// prettier-ignore
+const SEED_GAP = {
+  'Erbse, Pal-/Schal-': '2–3', 'Erbse, Mark-': '2–3', 'Erbse, Zucker-': '2–3', 'Erbse, Winter-': '2–3',
+  Chinakohl: '5', Endivie: '3–5', Feldsalat: '1–2', Fenchel: '3–5', Frühlingszwiebel: '1', Kopfsalat: '3–5', Mangold: '5',
+  'Möhre, früh': '1–2', 'Möhre, spät (Gelbe Rübe)': '1–2', 'Pak Choi / Asiasalate': '3–5', Pastinake: '2–3', Petersilienwurzel: '1–2',
+  Pflücksalat: '3–5', 'Portulak (Sommer-)': '1', 'Postelein (Winterportulak)': '1', 'Puffbohne / Ackerbohne': '10–15', Radicchio: '3–5',
+  Radieschen: '2–3', 'Rettich, Sommer-': '3–5', 'Rettich, Winter-': '5', Romanasalat: '3–5', 'Rote Bete': '3–5', Rucola: '1–2',
+  Schwarzwurzel: '2–3', Spinat: '2–3', Zuckerhut: '3–5', 'Zwiebel, Saat- (Sommer)': '1–2', 'Zwiebel, Saat- (Winter)': '1–2',
+  Mairübe: '2–3', Herbstrübe: '2–3', Steckrübe: '5', Chicorée: '3–5', Gartenmelde: '3–5', Barbarakraut: '2–3', Soja: '3–5',
+  Bohnenkraut: '1–2', Dill: '1–2', Kerbel: '1–2', Koriander: '2–3', Petersilie: '1–2', Ringelblume: '5',
+  'Spinat (Liniensaat)': '2–3', 'Ackerbohne (Voraussaat)': '10–15', Eissalat: '3–5', Kohlrabi: '3–5', Basilikum: '2–3'
+};
 function infoCount(p, c, ord) {
-  if (!c || !c.n) return null;
+  if (!c || !c.n || p.sys || infoStanding(p)) return null;
   const sown = pMethod(p) === 'direkt',
     w = SOW[p.k] || [],
-    form = w[0];
+    form = sown && SOW_DIRECT[p.k] ? SOW_DIRECT[p.k][0] : w[0];
   // Beisaat am Mais (Bohnen ranken, Kürbis deckt den Boden): Gesamtzahl und je Mais
   const bs = q => BEISAAT[p.k + '|' + q.k] || BEISAAT[q.k + '|' + p.k],
     host = (ord || []).find(q => q !== p && bs(q) && bs(q).host === q.k && overlap(p, q)),
@@ -14326,28 +14433,26 @@ function infoCount(p, c, ord) {
       per = b.per[0] >= 1 ? r(b.per[0]) + '–' + r(b.per[1]) : '1',
       of = b.per[0] >= 1 ? '' : ' ' + Math.round(1 / b.per[1]) + '–' + Math.round(1 / b.per[0]);
     // Gesamtzahl vorn, das Verhältnis dahinter (Marty, 8.12.2026: »Immer in solchen Fällen«)
-    const tot = (/ca\. (\d+(?:–\d+)?)/.exec(c.txt) || [])[1] || String(c.n);
-    return {
-      n:
-        tot +
-        (sown ? ' Samen' : tot === '1' ? ' Pflanze' : ' Pflanzen') +
-        ', ' +
-        per +
-        ' je' +
-        of +
-        ' ' +
-        (host.k === 'Zuckermais' ? 'Mais' : short(host.k)), // »je 4–6 Mais« (Vorschlag an Marty, freigegeben 18:59)
-      sp: ''
-    };
+    const tot = (/ca\. (\d+(?:–\d+)?)/.exec(c.txt) || [])[1] || String(c.n),
+      n1 = tot + (sown ? ' Samen' : tot === '1' ? ' Pflanze' : ' Pflanzen'),
+      nx = per + ' je' + of + ' ' + (host.k === 'Zuckermais' ? 'Mais' : short(host.k)); // »je 4–6 Mais« (Vorschlag an Marty, freigegeben 18:59)
+    // n1 und nx getrennt: passt die erste Zeile nicht, rutscht nx in die zweite (Marty, 8.12.2026)
+    return { n: n1 + ', ' + nx, n1, nx, sep: ', ', sp: '' };
   }
-  const m = /ca\. (\d+)(?:–\d+)? (\S+), (\d+) cm/.exec(c.txt),
+  const m = /ca\. (\d+)(?:–\d+)? (\S+)(?: im Feld)?, (\d+) cm/.exec(c.txt), // »im Feld«: Felder zeigen den Abstand ebenso (Fund 9.12.2026)
     n = m ? m[1] : (/ca\. (\d+)/.exec(c.txt) || [])[1];
   if (!n) return null;
-  let unit;
-  if (sown && (form === 'Horst' || form === 'Loch'))
-    unit = (form === 'Horst' ? 'Horste' : 'Löcher') + (SEEDS_PER[p.k] ? ' à ' + SEEDS_PER[p.k] + ' Samen' : '');
-  else unit = CARD_UNIT[p.k] || (n === '1' ? 'Pflanze' : 'Pflanzen'); // ausgeschrieben (Marty, 8.12.2026)
-  return { n: n + ' ' + unit, sp: m ? '↔ ' + m[3] + ' cm' : /dazwischen|zwischen/.test(c.txt) ? 'dazwischen' : '' };
+  const sp = m ? '↔ ' + m[3] + ' cm' : /dazwischen|zwischen/.test(c.txt) ? 'dazwischen' : '';
+  if (sown && (form === 'Horst' || form === 'Loch')) {
+    const n1 = n + ' ' + (form === 'Horst' ? (n === '1' ? 'Horst' : 'Horste') : n === '1' ? 'Loch' : 'Löcher'),
+      nx = SEEDS_PER[p.k] ? 'à ' + SEEDS_PER[p.k] + ' Samen' : '';
+    return { n: n1 + (nx ? ' ' + nx : ''), n1, nx, sep: ' ', sp };
+  }
+  if (sown && form === 'breitwürfig') return null; // breitwürfig: kein Abstand, keine Anzahl nach dem Vereinzeln
+  if (sown && form === 'Rille' && SEED_GAP[p.k] && !/zwischen/.test(c.txt)) return { n: '', sp: '↔ ' + SEED_GAP[p.k] + ' cm' }; // beim Säen zählt der Saatabstand, Zeile 1 nur der Name (»Rille« sagt schon, dass gesät wird; Marty, 9.12.2026)
+  if (sown && (SEED_ART[form] || !form)) return null; // sonst bei Saat keine Anzahl nach dem Vereinzeln (Mitsaat dazwischen)
+  const u = CARD_UNIT[p.k];
+  return { n: n + ' ' + (u ? (n === '1' ? CARD_UNIT_ONE[u] || u : u) : n === '1' ? 'Pflanze' : 'Pflanzen'), sp }; // ausgeschrieben (Marty, 8.12.2026); Einzahl bei 1 (Fund Testgarten)
 }
 // Hinweise zum eigentlichen Pflanzen bzw. Säen in den Auspflanzen-Karten (Marty, 8.12.2026: »Setz es ein wo es passt«)
 // Aus den freigegebenen Pflanzwerten (Spalte Hinweis), nur was beim Pflanzen oder Säen zu tun ist: kein Vereinzeln, kein späteres Anhäufeln,
@@ -14356,47 +14461,39 @@ function infoCount(p, c, ord) {
 const PLANT_HINT = {
   'Aubergine': ['', 'reifer Kompost ins Pflanzloch'],
   'Chili': ['', 'Flächenkompost bis an den Fuß ziehen'],
-  'Eissalat': ['', 'flach setzen, »er muss im Wind flattern«'],
   'Endivie': ['dünn säen', ''],
-  'Erbse, Pal-/Schal-': ['fortlaufend, Samen alle 2–3 cm, angeklopft', ''],
-  'Erbse, Mark-': ['fortlaufend, Samen alle 2–3 cm, angeklopft', ''],
-  'Erbse, Zucker-': ['fortlaufend, Samen alle 2–3 cm, angeklopft', ''],
-  'Erbse, Winter-': ['fortlaufend, Samen alle 2–3 cm, angeklopft', ''],
-  'Erdbeere': ['', 'Herz weder bedecken noch frei hängen lassen'],
+  'Erbse, Pal-/Schal-': ['angeklopft', ''],
+  'Erbse, Mark-': ['angeklopft', ''],
+  'Erbse, Zucker-': ['angeklopft', ''],
+  'Erbse, Winter-': ['angeklopft', ''],
   'Feldsalat': ['Samen andrücken oder antreten', ''],
   'Feuerbohne': ['im Kreis um jede Stange', ''],
   'Stangenbohne': ['kreisförmige Rille um jede Stange', ''],
-  'Gurke': ['Horste mit 4–6 Samen, 2 cm tief', 'reifer Kompost, kein frischer Mist'],
-  'Knoblauch': ['', 'Zehe mit der Spitze nach oben'],
-  'Knollensellerie': ['', 'zu tief gesetzt bildet er Seitenwurzeln statt Knollen'],
+  'Gurke': ['', 'reifer Kompost, kein frischer Mist'],
+  'Knoblauch': ['', 'Spitze nach oben'],
+  'Knollensellerie': ['', 'nicht zu tief setzen'],
   'Kohlrabi': ['', 'Wurzel fest andrücken'],
-  'Kürbis': ['2–3 Samen je Stelle, 2–3 cm tief', 'gern auf Kompost'],
-  'Lauch, Sommer-': ['', 'mit dem Pflanzholz vorgestochen, nur einschlämmen, nicht zufüllen'],
-  'Lauch, Winter-': ['', 'mit dem Pflanzholz vorgestochen, nur einschlämmen, nicht zufüllen'],
+  'Kürbis': ['', 'gern auf Kompost'],
+  'Lauch, Sommer-': ['', 'nur einschlämmen, nicht zufüllen'],
+  'Lauch, Winter-': ['', 'nur einschlämmen, nicht zufüllen'],
   'Mangold': ['Knäuelsaat', ''],
   'Möhre, früh': ['Samen 1:20–30 mit Sand gemischt, mit Dill', ''],
   'Möhre, spät (Gelbe Rübe)': ['Samen 1:20–30 mit Sand gemischt, mit Dill', ''],
   'Paprika': ['', 'Flächenkompost bis an den Fuß ziehen'],
-  'Pastinake': ['Samen mit Sand gemischt, nur leicht abdecken und andrücken', ''],
+  'Pastinake': ['Samen mit Sand gemischt, andrücken', ''],
   'Portulak (Sommer-)': ['oder ganz dünn mit Sand bestreuen', ''],
   'Radicchio': ['möglichst dünn säen', ''],
   'Rote Bete': ['Knäuelsaat', ''],
   'Spinat': ['dünn säen', ''],
   'Tomate': ['', 'notfalls reifer Kompost, kein Torf'],
-  'Zucchini': ['3 Samen je Stelle, 2–3 cm tief', ''],
   'Spargel, grün': ['', 'in einen Graben, nach und nach zufüllen'],
   'Bleichspargel': ['', 'in einen Graben, später Damm aufhäufeln'],
   'Winterheckenzwiebel': ['', 'Horst teilen'],
   'Soja': ['Saatgut impfen (Knöllchenbakterien)', ''],
-  'Yacon': ['', 'vorgetrieben pflanzen'],
-  'Basilikum': ['Lichtkeimer, Samen kaum bedecken', ''],
-  'Bohnenkraut': ['Lichtkeimer', ''],
-  'Dill': ['Samen fest, aber flach', ''],
-  'Kerbel': ['Lichtkeimer', ''],
-  'Kresse': ['obenauf', ''],
+  'Yacon': ['', 'vorgetrieben'],
+  'Dill': ['flach, fest andrücken', ''],
   'Pfefferminze': ['', 'mit Wurzelsperre'],
-  'Schnittlauch': ['', 'in Horsten'],
-  'Echte Kamille': ['Lichtkeimer', '']
+  'Schnittlauch': ['', 'in Horsten']
 };
 // Kurzfassungen für Reihen und Streifen, wo der Hinweis nur hinter die zweite Zeile passt (Marty, 8.12.2026, 19:29: »Kürze sie«); in Feldern steht der volle Text
 // prettier-ignore
@@ -14404,17 +14501,9 @@ const PLANT_HINT_SHORT = {
   'Aubergine': ['', 'Kompost ins Loch'],
   'Chili': ['', 'Kompost am Fuß'],
   'Paprika': ['', 'Kompost am Fuß'],
-  'Eissalat': ['', 'flach setzen'],
-  'Erbse, Pal-/Schal-': ['Samen alle 2–3 cm', ''],
-  'Erbse, Mark-': ['Samen alle 2–3 cm', ''],
-  'Erbse, Zucker-': ['Samen alle 2–3 cm', ''],
-  'Erbse, Winter-': ['Samen alle 2–3 cm', ''],
-  'Erdbeere': ['', 'Herz nicht bedecken'],
   'Feuerbohne': ['um jede Stange', ''],
   'Stangenbohne': ['Ring um jede Stange', ''],
   'Gurke': ['', 'reifer Kompost'],
-  'Knoblauch': ['', 'Spitze nach oben'],
-  'Knollensellerie': ['', 'nicht zu tief setzen'],
   'Kohlrabi': ['', 'fest andrücken'],
   'Lauch, Sommer-': ['', 'nur einschlämmen'],
   'Lauch, Winter-': ['', 'nur einschlämmen'],
@@ -14425,7 +14514,6 @@ const PLANT_HINT_SHORT = {
   'Tomate': ['', 'Kompost, kein Torf'],
   'Spargel, grün': ['', 'in einen Graben'],
   'Bleichspargel': ['', 'in einen Graben'],
-  'Yacon': ['', 'vorgetrieben'],
   'Soja': ['Saatgut impfen', '']
 };
 function infoHintShort(p, full) {
@@ -14443,9 +14531,9 @@ function infoHint(p, ord) {
 function infoTxt(cur, cnt, ord) {
   const p = cur.p,
     h = infoHow(p),
-    c = h.seed ? null : infoCount(p, cnt[p.id], ord);
+    c = infoCount(p, cnt[p.id], ord); // auch bei Saat: Saatabstand bzw. Horste (Marty, 9.12.2026); was nicht gilt, liefert infoCount als null
   return [
-    short(p.k) + (c ? ' – ' + c.n : ''),
+    c && c.nx ? [short(p.k) + ' – ' + c.n1, c.sep, c.nx] : short(p.k) + (c && c.n ? ' – ' + c.n : ''),
     [h.ds ? [h.d, h.ds] : h.d, c && c.sp].filter(Boolean), // Teile der zweiten Zeile, mit sichtbarem Abstand (infoBox); Tiefe ggf. mit Kurzfassung
     cur.n > 1 ? cur.j + 1 + '/' + cur.n : '',
     infoStanding(p) ? '' : infoHint(p, ord),
@@ -14472,20 +14560,40 @@ function infoPart(x) {
     ? '<span class="pv pd"><span class="pdl">' + f(x[0]) + '</span><span class="pds">' + f(x[1]) + '</span></span>'
     : '<span class="pv">' + f(x) + '</span>';
 }
+// Name und Anzahl getrennt: ist die Karte zu eng, bleibt nur der Name (Klasse »nur«, infoWrap)
+function infoName(t) {
+  const i = t.indexOf(' – ');
+  return i < 0
+    ? '<span class="pnm">' + esc(t) + '</span>'
+    : '<span class="pnm">' + esc(t.slice(0, i)) + '</span><span class="pct">' + esc(t.slice(i)) + '</span>';
+}
+// Zahl und Einheit, Pfeil und Zahl bleiben beim Umbruch zusammen (»0,5 cm« nicht über zwei Zeilen; Marty, 9.12.2026)
+function infoKeep(html) {
+  return html.replace(/(\d) (cm|m)(?![A-Za-zÄÖÜäöüß])/g, '$1\u00a0$2').replace(/([↓↔→]) /g, '$1\u00a0');
+}
 function infoBox(badge, col, l1, l2, cls, ctr, l3, l3s) {
   return infoArrows(
-    '<div class="pinfo ' +
-      cls +
-      '" aria-hidden="true">' +
-      (badge ? '<span class="pib" style="background:' + col + '">' + badge + '</span>' : '') +
-      '<span class="pit"><span class="pi1"><span class="pin">' +
-      esc(l1) +
-      '</span>' +
-      (ctr ? '<span class="pic">' + esc(ctr) + '</span>' : '') +
-      '</span>' +
-      (l2 && l2.length ? '<span class="pi2">' + l2.map(infoPart).join('') + '</span>' : '') +
-      (l3 ? '<span class="pi3"' + (l3s ? ' data-short="' + esc(l3s) + '"' : '') + '>' + esc(l3) + '</span>' : '') +
-      '</span></div>'
+    infoKeep(
+      '<div class="pinfo ' +
+        cls +
+        '"' +
+        (l1 === 'frei' || l1 === 'Flächenkompost' ? ' data-empty="1"' : '') + // ohne Kultur: passt »frei« nicht, bleibt die Karte leer, ohne Dreieck (nichts aufzuklappen)
+        ' aria-hidden="true">' +
+        (badge ? '<span class="pib" style="background:' + col + '">' + badge + '</span>' : '') +
+        '<span class="pit"><span class="pi1"><span class="pin">' +
+        (Array.isArray(l1) ? infoName(l1[0]) + '<span class="pnx">' + esc(l1[1] + l1[2]) + '</span>' : infoName(l1)) +
+        '</span>' +
+        (ctr ? '<span class="pic">' + esc(ctr) + '</span>' : '') +
+        '</span>' +
+        ((l2 && l2.length) || Array.isArray(l1)
+          ? '<span class="pi2">' +
+            (Array.isArray(l1) ? '<span class="pv pvx">' + esc(l1[2]) + '</span>' : '') +
+            (l2 || []).map(infoPart).join('') +
+            '</span>'
+          : '') +
+        (l3 ? '<span class="pi3"' + (l3s ? ' data-short="' + esc(l3s) + '"' : '') + '>' + esc(l3) + '</span>' : '') +
+        '</span><span class="tri pdd" aria-hidden="true"></span></div>'
+    )
   );
 }
 function infoRowKey(a, i) {
@@ -14501,7 +14609,7 @@ function infoRow(a, rows, i, t, field) {
     cur = infoCur(ord, infoRowKey(a, i), t),
     [l1, l2, ctr, l3, l3s] = cur.p ? infoTxt(cur, rowCounts(a, r), ord) : ['frei', '', ''];
   return field
-    ? infoBox(rowNo(a, i), '#5a4a32', l1, l2, 'fld', ctr, l3, l3s)
+    ? infoBox(rowNo(a, i), '#5a4a32', l1, l2, 'fld' + (field === 'tall' ? ' vtx' : ''), ctr, l3, l3s)
     : infoBox(typeLabel(r.type), TYPECOL[r.type], l1, l2, 'row', ctr, l3, l3s);
 }
 function infoStrip(a, rows, i, s, t) {
@@ -14514,29 +14622,125 @@ function infoStrip(a, rows, i, s, t) {
   return infoBox(nt ? '→' + nt : '', nt ? TYPECOL[nt] : '', l1, l2, 'strip', ctr, l3, l3s);
 }
 // Antippen bei eingeschalteten Karten: die nächste Kultur der Reihe, des Streifens oder Felds (statt das Blatt zu öffnen)
-function infoTap(el) {
-  if (!state.infoOn || state.view !== 'plan' || !el || !el.closest) return false;
+// Ziel einer Auspflanzen-Karte: Reihe/Feld oder Flächenkompost-Streifen → Kulturen in Reihenfolge, Schlüssel, Schild, Mengen
+function infoTarget(t) {
   const a = area(state.selArea),
     yp = yearPlan();
-  if (!a || !yp || !yp.rows[a.id]) return false;
-  const rows = yp.rows[a.id],
-    st = el.closest('[data-a="selstrip"]'),
+  if (!a || !yp || !yp.rows[a.id] || !t) return null;
+  const rows = yp.rows[a.id];
+  if (t.s !== undefined) {
+    const nt = stripNextType(a, rows, t.i, t.s);
+    return {
+      ord: infoOrder(stripPlantings(rows, t.i, t.s)),
+      k: infoStripKey(a, t.i, t.s),
+      badge: nt ? '→' + nt : '',
+      col: nt ? TYPECOL[nt] : '',
+      cnt: Object.assign({}, rows[t.i] ? rowCounts(a, rows[t.i]) : {}, t.s > 0 && rows[t.i + 1] ? rowCounts(a, rows[t.i + 1]) : {})
+    };
+  }
+  const r = rows[t.i];
+  if (!r) return null;
+  const field = isFieldArea(a);
+  return {
+    ord: infoOrder(r.p.filter(p => !p.line)),
+    k: infoRowKey(a, t.i),
+    badge: field ? rowNo(a, t.i) : typeLabel(r.type),
+    col: field ? '#5a4a32' : TYPECOL[r.type],
+    cnt: rowCounts(a, r)
+  };
+}
+function infoTargetOf(el) {
+  const st = el.closest('[data-a="selstrip"]'),
     rw = st ? null : el.closest('[data-row]');
-  let ord, k;
-  if (st) {
-    const i = +st.dataset.i,
-      sx = +st.dataset.s;
-    ord = infoOrder(stripPlantings(rows, i, sx));
-    k = infoStripKey(a, i, sx);
-  } else if (rw) {
-    const i = +rw.dataset.row;
-    if (!rows[i]) return false;
-    ord = infoOrder(rows[i].p.filter(p => !p.line));
-    k = infoRowKey(a, i);
-  } else return false;
-  if (ord.length > 1) {
-    const c = infoCur(ord, k, state.t);
-    INFO_SEL[k] = ord[(c.j + 1) % ord.length].id;
+  return st ? { a: state.selArea, i: +st.dataset.i, s: +st.dataset.s } : rw ? { a: state.selArea, i: +rw.dataset.row } : null;
+}
+// daneben tippen schließt die große Karte (gemeinsame Regel Blätter); Karten und Reihen schalten sie selbst um
+window.addEventListener(
+  'pointerdown',
+  e => {
+    if (INFO_BIG && !(e.target.closest && e.target.closest('#infobig, [data-row], [data-a="selstrip"]'))) {
+      INFO_BIG = null;
+      infoBigPaint();
+    }
+  },
+  true
+);
+// große Karte (Variante b, Marty 9.12.2026): öffnet sich beim Antippen einer Karte, deren Text nicht passt; Antippen schaltet weiter, ✕ schließt
+let INFO_BIG = null;
+function infoBigPaint() {
+  let el = document.getElementById('infobig');
+  document.querySelectorAll('#bedwrap .pinfo.auf').forEach(c => c.classList.remove('auf'));
+  const g = state.infoOn && state.view === 'plan' && INFO_BIG && INFO_BIG.a === state.selArea ? infoTarget(INFO_BIG) : null; // anderes Beet (Blättern): zu
+  if (!g || !g.ord.length) {
+    INFO_BIG = null;
+    if (el) el.remove();
+    return;
+  }
+  const cur = infoCur(g.ord, g.k, state.t),
+    [l1, l2, ctr, l3] = infoTxt(cur, g.cnt, g.ord),
+    t1 = Array.isArray(l1) ? l1[0] + l1[1] + l1[2] : l1,
+    t2 = (l2 || []).map(x => (Array.isArray(x) ? x[0] : x));
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'infobig';
+    el.setAttribute('role', 'dialog');
+    document.body.appendChild(el);
+  }
+  el.classList.toggle('oben', !!INFO_BIG.top); // nicht »top«: das ist die Klasse der Kopfleisten (display:flex), dann rutschte das ✕ nach links (Fund Marty, 9.12.2026)
+  // das Dreieck der Karte dreht sich, solange ihre große Karte offen ist (gemeinsame Regel Aufklapp-Pfeil; Marty, 9.12.2026)
+  document.querySelectorAll('#bedwrap .pinfo.eng').forEach(c => {
+    const t = infoTargetOf(c);
+    if (t && t.i === INFO_BIG.i && t.s === INFO_BIG.s) c.classList.add('auf');
+  });
+  el.innerHTML = infoArrows(
+    '<div class="ibhead">' +
+      (g.badge ? '<span class="ibb" style="background:' + g.col + '">' + esc(g.badge) + '</span>' : '') +
+      (ctr ? '<span class="ibctr">' + esc(ctr) + '</span>' : '') +
+      '<button class="iconbtn ibx" data-a="infobigclose" aria-label="Schließen">✕</button></div>' +
+      '<button class="ibbody" data-a="infobignext"><span class="ib1">' +
+      esc(t1) +
+      '</span>' +
+      (t2.length ? '<span class="ib2">' + t2.map(x => '<span class="pv">' + esc(x) + '</span>').join('') + '</span>' : '') +
+      (l3 ? '<span class="ib3">' + esc(l3) + '</span>' : '') +
+      (g.ord.length > 1 ? '<span class="ibhint">Antippen: nächste Kultur</span>' : '') +
+      '</button>'
+  );
+}
+function infoBigNext() {
+  const g = INFO_BIG && infoTarget(INFO_BIG);
+  if (!g) return;
+  if (g.ord.length > 1) {
+    const c = infoCur(g.ord, g.k, state.t);
+    INFO_SEL[g.k] = g.ord[(c.j + 1) % g.ord.length].id;
+    renderPlanDyn();
+  }
+  infoBigPaint();
+}
+function infoTap(el) {
+  if (!state.infoOn || state.view !== 'plan' || !el || !el.closest) return false;
+  const tg = infoTargetOf(el),
+    g = infoTarget(tg);
+  if (!g) return false;
+  // ist die Karte zu eng für ihren Text, öffnet sich die große Karte; nochmal antippen schaltet dort weiter
+  const box = el.closest('[data-a="selstrip"], [data-row]'),
+    card = box && box.querySelector('.pinfo');
+  if (card && card.classList.contains('eng')) {
+    const same = INFO_BIG && INFO_BIG.a === tg.a && INFO_BIG.i === tg.i && INFO_BIG.s === tg.s;
+    INFO_BIG = tg;
+    // liegt das Feld in der unteren Bildschirmhälfte, steht die große Karte oben, sonst unten: das Feld bleibt sichtbar
+    const rb = box.getBoundingClientRect();
+    INFO_BIG.top = rb.top + rb.height / 2 > innerHeight / 2;
+    if (same) infoBigNext();
+    else infoBigPaint();
+    return true;
+  }
+  if (INFO_BIG) {
+    INFO_BIG = null;
+    infoBigPaint();
+  }
+  if (g.ord.length > 1) {
+    const c = infoCur(g.ord, g.k, state.t);
+    INFO_SEL[g.k] = g.ord[(c.j + 1) % g.ord.length].id;
     renderPlanDyn();
   }
   return true;
@@ -14716,6 +14920,7 @@ function renderHochGrid(a, yp, H, t) {
       '%;--h:' +
       ((c.h / Hh) * 100).toFixed(3) +
       '%" class="ftile soil' +
+      (c.h >= c.w * 1.6 ? ' tall' : '') + // schmal und hoch: Karte hochkant, Schild unten (Marty, 9.12.2026)
       (sel ? ' sel' : '') +
       (bl ? ' blocked' : '') +
       (act.some(p => p.sys) ? ' gd' : '') +
@@ -14779,7 +14984,7 @@ function renderHochGrid(a, yp, H, t) {
               .join(' + ') || (act.length ? 'Gründüngung' : ended ? 'Mulch' : 'frei')
           ) +
           '</span>') +
-      infoRow(a, all, i, t, true) +
+      infoRow(a, all, i, t, c.h >= c.w * 1.6 ? 'tall' : true) +
       hintMarker(rowHint[i], 'data-a="rowhint" data-i="' + i + '"', rowWord(a) + ' ' + rowNo(a, i)) +
       (lay === 'eigen' && sel
         ? ['nw', 'ne', 'sw', 'se'].map(h => '<i class="fh fh-' + h + '" data-fh="' + h + '" data-n="' + c.gx + '"></i>').join('')
@@ -17710,11 +17915,91 @@ function fitInfo() {
 }
 // Zeilen der Auspflanzen-Karte umbrechen, wenn sie nicht in die Länge passen und die Höhe reicht (Marty, 8.12.2026); sonst einzeilig mit »…«
 // Der Hinweis zum Pflanzen (.pi3) steht als eigene Zeile, sonst hinter der zweiten Zeile, wenn er dort ganz passt; sonst entfällt er (data-hint="weg")
+// passt die erste Zeile auch so nicht, rutscht ihr Zusatz (»2–3 je Mais«, »à 5–8 Samen«) an den Anfang der zweiten (Marty, 8.12.2026)
 function infoWrap(o) {
+  o.classList.remove('mv', 'eng', 'nur', 'leer', 'mehr', 'unten', 'stapel');
+  const d0 = o.querySelector('.pdd');
+  if (d0) d0.style.top = d0.style.left = '';
+  const vert = /^vertical/.test(getComputedStyle(o).writingMode);
+  infoMarkerGap(o, vert);
+  infoWrap0(o);
+  const pin = o.querySelector('.pin'),
+    // abgeschnitten nur in Schreibrichtung (waagerecht: Breite, senkrechte Karten: Höhe); die Zeilenhöhe allein zählt nicht
+    over = e => (vert ? e.scrollHeight > e.clientHeight + 1 : e.scrollWidth > e.clientWidth + 1);
+  if (pin && o.querySelector('.pnx') && over(pin)) {
+    o.classList.add('mv');
+    infoWrap0(o);
+  }
+  // passt der Text auch so nicht, öffnet Antippen die große Karte (infoBig; Marty, 9.12.2026, Variante b)
+  const t = o.querySelector('.pit'),
+    cut = () =>
+      [...o.querySelectorAll('.pin, .pi2, .pi3:not(.off)')].some(e => e.offsetParent && over(e)) ||
+      (t && (vert ? t.scrollWidth > o.clientWidth + 1 : t.scrollHeight > o.clientHeight + 1));
+  if (!cut()) {
+    if (o.dataset.hint !== 'weg') return;
+    // nur der Hinweis fand keinen Platz: Zeilen 1 und 2 bleiben, das Dreieck zeigt, dass in der großen Karte mehr steht (Marty, 9.12.2026)
+    o.classList.add('eng', 'mehr');
+    // mit Zähler »1/2«: er bleibt ganz rechts in Zeile 1, das Dreieck steht darunter am Ende von Zeile 2 (Marty, 9.12.2026)
+    const pc = o.querySelector('.pic'),
+      p2 = o.querySelector('.pi2');
+    if (pc && p2) o.classList.add('unten');
+    infoWrap0(o);
+    if (!cut()) return void infoTriUnten(o, vert);
+    o.classList.remove('eng', 'mehr', 'unten');
+  }
+  // zu eng: kein abgeschnittener Text, sondern nur der Name und das Aufklapp-Dreieck; passt nicht einmal der Name, nur Nummer und Dreieck (Marty, 9.12.2026)
+  if (o.dataset.empty) return void o.classList.add('leer');
+  o.classList.add('eng', 'nur');
+  infoWrap0(o);
+  if (!o.querySelector('.pnm') || cut()) o.classList.replace('nur', 'leer');
+  infoTriFrei(o);
+}
+// sehr kleine Felder: liegt das Dreieck auf der Nummer, steht es unter ihr, mittig (Fund Marty, 9.12.2026)
+function infoTriFrei(o) {
+  const d = o.querySelector('.pdd'),
+    b = o.querySelector('.pib');
+  if (!d || !b) return;
+  const r = d.getBoundingClientRect(),
+    q = b.getBoundingClientRect(),
+    c = o.getBoundingClientRect();
+  if (!r.width || !q.width || r.left >= q.right + 4 || r.top >= q.bottom + 4) return;
+  const k = o.offsetWidth / c.width; // Bildschirm- in Kartenpixel (das Beet ist gezoomt)
+  o.classList.add('stapel');
+  d.style.left = ((q.left + q.width / 2 - c.left) * k).toFixed(1) + 'px';
+  d.style.top = ((q.bottom - c.top) * k + 4 * k).toFixed(1) + 'px';
+}
+// Dreieck unter dem Zähler: mittig auf Höhe von Zeile 2 (senkrechte Karten: auf der Spalte von Zeile 2)
+function infoTriUnten(o, vert) {
+  const d = o.querySelector('.pdd'),
+    p2 = o.querySelector('.pi2');
+  if (!d || !p2 || !o.classList.contains('unten')) return;
+  const r = o.getBoundingClientRect(),
+    q = p2.getBoundingClientRect();
+  if (!r.width || !q.width) return;
+  if (vert) d.style.left = ((q.left + q.width / 2 - r.left) * (o.offsetWidth / r.width)).toFixed(1) + 'px';
+  else d.style.top = ((q.top + q.height / 2 - r.top) * (o.offsetHeight / r.height)).toFixed(1) + 'px';
+}
+// Hinweis-Marker »!« in der Ecke des Felds: die erste Zeile (Name, Zähler »2/2«) hält Abstand, statt darunter zu laufen (Marty, 9.12.2026)
+function infoMarkerGap(o, vert) {
+  const p1 = o.querySelector('.pi1'),
+    mk = o.parentElement && o.parentElement.querySelector(':scope > .marker');
+  if (!p1) return;
+  p1.style.paddingRight = p1.style.paddingTop = '';
+  if (!mk) return;
+  const r = mk.getBoundingClientRect(),
+    c = p1.getBoundingClientRect();
+  if (!r.width || !c.width || r.bottom <= c.top || r.top >= c.bottom || r.right <= c.left || r.left >= c.right) return;
+  // in Bildschirmpixeln gemessen, gesetzt in Einheiten der Karte (das Beet ist gezoomt)
+  if (vert) p1.style.paddingTop = Math.ceil((r.bottom - c.top + 2) * (p1.offsetHeight / c.height)) + 'px';
+  else p1.style.paddingRight = Math.ceil((c.right - r.left + 2) * (p1.offsetWidth / c.width)) + 'px';
+}
+function infoWrap0(o) {
   const t = o.querySelector('.pit'),
     p2 = o.querySelector('.pi2'),
     p3 = o.querySelector('.pi3'),
-    over = e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;
+    vert = /^vertical/.test(getComputedStyle(o).writingMode),
+    // zu lang in Schreibrichtung; umgebrochene Zeilen dürfen nicht über die Karte hinaus (fits prüft die Höhe)
+    over = e => (vert ? e.scrollHeight > e.clientHeight + 1 : e.scrollWidth > e.clientWidth + 1);
   if (!t) return;
   if (p2) p2.querySelectorAll('.pih').forEach(e => e.remove());
   const pd = p2 && p2.querySelector('.pd');
@@ -17932,6 +18217,7 @@ function planMobilePost() {
   }
   if (kies && mob) fieldMinSize(kies, inner);
   if (kies && mob && inner) thinPlants(inner);
+  infoBigPaint(); // große Karte bleibt beim Neuzeichnen (Zeitleiste, Blättern) aktuell oder geht zu
   if (kies) bedPanBar(kies);
 }
 // (Wischen zum Beetwechsel: jetzt im ganzen Beetplan-Blatt, siehe a4.js)
@@ -18490,18 +18776,56 @@ function thinPlants(inner) {
         const s = stageOf(p, t);
         return s && s !== 'ab' && !p.line && !p.walk;
       }),
-    // sichtbare Breite (bzw. Höhe in senkrechten Reihen) des größten Bilds: Bildrahmen mal Anteil der Zeichnung (PLANT_BOX, Rahmen 60 × 62)
-    vis = (items, ps, vert) => {
-      let w = 0;
+    // sichtbare Breite (bzw. Höhe in senkrechten Reihen) des größten Bilds, immer in voller Größe der ausgewachsenen Pflanze:
+    // sonst stehen junge Pflanzen dicht und beim Auswachsen fallen plötzlich Bilder weg (Marty, 8.12.2026: Mais, Bohne, Zucchini, Gurke).
+    // Bildrahmen ohne die aktuelle Skalierung (transform: scale) mal Anteil der Zeichnung (PLANT_BOX, Rahmen 60 × 62) mal volle Größe
+    vis = (items, ps, vert, field) => {
+      const w = {};
       items.forEach(c => {
         const img = c.querySelector(':scope > img.plant'),
           p = ps.find(q => q.id === c.dataset.pid);
         if (!img || !p) return;
         const b = box(p.k),
-          r = img.getBoundingClientRect();
-        w = Math.max(w, vert ? (r.height * (b[3] - b[1])) / 62 : (r.width * (b[2] - b[0])) / 60);
+          r = img.getBoundingClientRect(),
+          cur = parseFloat((/scale\(([\d.]+)\)/.exec(img.style.transform) || [])[1]) || 1,
+          full = field ? 1 : Math.min(vert ? 0.78 : 9, (META[p.k] || [])[3] || 0.58);
+        w[p.id] = Math.max(w[p.id] || 0, ((vert ? (r.height * (b[3] - b[1])) / 62 : (r.width * (b[2] - b[0])) / 60) / cur) * full);
       });
       return w;
+    },
+    // größte Zahl n von Bildern, bei der je zwei Nachbarn höchstens Blatt an Blatt stehen (Abstand ≥ halbe Breite des einen plus halbe des anderen)
+    fitN = (span, ps, wm, host, cnt, nMax) => {
+      const ks = Object.values(wm),
+        wOf = p => wm[p.id] || (ks.length ? Math.min.apply(null, ks) : 0);
+      for (let n = nMax; n > 1; n--) {
+        const plan = mixPlan(
+            host,
+            ps.filter(p => p !== host),
+            cnt,
+            n
+          ),
+          d = span / n;
+        // auch übernächste Nachbarn: eine große Pflanze darf eine kleine dazwischen nicht überragen und die nächste große berühren
+        const ok = plan.every((e, i) => {
+          for (let j = i + 1; j < Math.min(plan.length, i + 4); j++)
+            if (((wOf(e.p) + wOf(plan[j].p)) / 2) * (1 + PLANT_GAP) > d * (j - i) + 0.5) return false;
+          return true;
+        });
+        if (ok) return { n, plan };
+      }
+      return {
+        n: 1,
+        plan: mixPlan(
+          host,
+          ps.filter(p => p !== host),
+          cnt,
+          1
+        )
+      };
+    },
+    ctr = (c, vert) => {
+      const r = c.getBoundingClientRect();
+      return vert ? r.top + r.height / 2 : r.left + r.width / 2;
     },
     pitchOf = (items, vert) => {
       const r0 = items[0].getBoundingClientRect(),
@@ -18534,31 +18858,59 @@ function thinPlants(inner) {
     const r = rows[+row.dataset.row],
       ps = r ? act(r) : [];
     if (!ps.length) return;
-    const cells = [...row.querySelectorAll(':scope > .cell[data-pid]')];
-    if (cells.length < 2) return;
+    const all = [...row.querySelectorAll(':scope > .cell')];
+    if (all.length < 2) return;
     const vert = row.classList.contains('col'),
-      pitch = pitchOf(cells, vert),
-      w = vis(cells, ps, vert),
-      k = pitch > 0 ? Math.ceil((w * (1 + PLANT_GAP)) / pitch - 1e-6) : 1;
-    if (k <= 1) return;
-    const host = ps.find(p => !p.mix) || ps[0],
-      keep = cells.filter((c, i) => i % k === Math.floor(k / 2)),
-      plan = mixPlan(
-        host,
-        ps.filter(p => p !== host),
-        rowCounts(a, r),
-        keep.length
-      ),
-      m = html(cells);
-    cells.forEach(c => {
-      if (keep.indexOf(c) >= 0) return;
-      c.innerHTML = '';
+      pitch = pitchOf(all, vert),
+      // Abschnitte zwischen Gartenpflanzen über dem Beet: dort steht nichts, die Bilder verteilen sich je Abschnitt
+      segs = [];
+    let cur = [];
+    all.forEach(c => {
+      if (c.dataset.pid && !c.classList.contains('blocked')) cur.push(c);
+      else if (cur.length) {
+        segs.push(cur);
+        cur = [];
+      }
     });
-    keep.forEach((c, i) => {
-      fill(c, plan[i], m);
-      c.style.setProperty('--mk', k);
-    });
+    if (cur.length) segs.push(cur);
+    segs.forEach(cells => thinSeg(cells, vert, pitch, r, ps));
   });
+  function thinSeg(cells, vert, pitch, r, ps) {
+    if (cells.length < 2) return;
+    const host = ps.find(p => !p.mix) || ps[0],
+      c0 = ctr(cells[0], vert),
+      span = Math.abs(ctr(cells[cells.length - 1], vert) - c0) + pitch,
+      fit = pitch > 0 ? fitN(span, ps, vis(cells, ps, vert, false), host, rowCounts(a, r), cells.length) : null;
+    if (!fit || fit.n >= cells.length) return;
+    // gleichmäßig über die Reihe verteilt; jedes Bild hängt am nächsten Platz und wird um den Rest verschoben (die Plätze bleiben fürs Antippen)
+    const d = span / fit.n,
+      z = cells[0].getBoundingClientRect()[vert ? 'height' : 'width'] / (cells[0][vert ? 'offsetHeight' : 'offsetWidth'] || 1) || 1,
+      m = html(cells),
+      used = new Set(),
+      pos = fit.plan.map((e, i) => {
+        const x = c0 - pitch / 2 + d * (i + 0.5);
+        let best = null;
+        cells.forEach(c => {
+          if (used.has(c)) return;
+          if (!best || Math.abs(ctr(c, vert) - x) < Math.abs(ctr(best, vert) - x)) best = c;
+        });
+        used.add(best);
+        return { c: best, x, e };
+      });
+    cells.forEach(c => {
+      if (!used.has(c)) c.innerHTML = '';
+    });
+    pos.forEach((o, i) => {
+      fill(o.c, o.e, m);
+      const off = (o.x - ctr(o.c, vert)) / z;
+      o.c.style.setProperty('--sx', vert ? '0px' : off.toFixed(1) + 'px');
+      o.c.style.setProperty('--sy', vert ? off.toFixed(1) + 'px' : '0px');
+      // was dazwischen steht, mitten in die Lücke zum nächsten Bild
+      const g = (off + d / z / 2).toFixed(1) + 'px';
+      o.c.style.setProperty('--mtx', vert ? '0px' : g);
+      o.c.style.setProperty('--mty', vert ? g : '0px');
+    });
+  }
   // Reihen in Feldern und Reihenbeeten: überzählige Bilder entfallen, die übrigen verteilen sich gleichmäßig
   inner.querySelectorAll('.ftile[data-row] .ficons.rowline').forEach(fi => {
     const tile = fi.closest('.ftile'),
@@ -18571,17 +18923,13 @@ function thinPlants(inner) {
       const items = [...ln.querySelectorAll(':scope > .fic[data-pid]')];
       if (items.length < 2) return;
       const pitch = pitchOf(items, vert),
-        w = vis(items, ps, vert),
-        k = pitch > 0 ? Math.ceil((w * (1 + PLANT_GAP)) / pitch - 1e-6) : 1;
-      if (k <= 1) return;
-      const host = ps.find(p => !p.mix) || ps[0],
-        n = Math.max(1, Math.floor(items.length / k)),
-        plan = mixPlan(
-          host,
-          ps.filter(p => p !== host),
-          rowCounts(a, r),
-          n
-        ),
+        span = Math.abs(ctr(items[items.length - 1], vert) - ctr(items[0], vert)) + pitch,
+        host = ps.find(p => !p.mix) || ps[0],
+        fit = pitch > 0 ? fitN(span, ps, vis(items, ps, vert, true), host, rowCounts(a, r), items.length) : null;
+      if (!fit || fit.n >= items.length) return;
+      // so viele Bilder, wie Blatt an Blatt in die Reihe passen; sie verteilen sich gleichmäßig
+      const n = fit.n,
+        plan = fit.plan,
         m = html(items);
       items.forEach((c, i) => (i < n ? fill(c, plan[i], m) : c.remove()));
     });
@@ -18644,7 +18992,25 @@ const TURN = { edge: 24, lock: 14 };
       if (t.closest('.timeline, .infobtn, header.top, .vsheethandle, input, select, textarea, button, summary, details[open]')) return;
       const p = e.touches[0];
       if (p.clientX < TURN.edge || p.clientX > innerWidth - TURN.edge || tabAreas().length < 2) return;
-      g = { x0: p.clientX, y0: p.clientY, t0: e.timeStamp, dir: 0, page: null, dx: 0 };
+      // seitlich verschiebbares Beet: Wischen rollt das Beet; geblättert wird erst, wenn der Finger am Ende des Beets ansetzt (Fund Marty, 9.12.2026)
+      let sc = null;
+      for (let q = t; q && q !== document.body && !q.matches('main.vsheet'); q = q.parentElement) {
+        const ox = getComputedStyle(q).overflowX;
+        if ((ox === 'auto' || ox === 'scroll') && q.scrollWidth > q.clientWidth + 1) {
+          sc = q;
+          break;
+        }
+      }
+      g = {
+        x0: p.clientX,
+        y0: p.clientY,
+        t0: e.timeStamp,
+        dir: 0,
+        page: null,
+        dx: 0,
+        atL: !sc || sc.scrollLeft <= 1,
+        atR: !sc || sc.scrollLeft >= sc.scrollWidth - sc.clientWidth - 1
+      };
     },
     { passive: true }
   );
@@ -18661,6 +19027,10 @@ const TURN = { edge: 24, lock: 14 };
           return;
         } // senkrecht: normales Scrollen
         if (Math.abs(dx) < TURN.lock || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        if ((dx < 0 && !g.atR) || (dx > 0 && !g.atL)) {
+          g = null; // das Beet rollt zuerst bis an sein Ende
+          return;
+        }
         const nb = bedNeighbor(dx < 0 ? 1 : -1),
           main = document.querySelector('main.vsheet');
         if (!nb || !main) {
@@ -27995,6 +28365,13 @@ document.addEventListener('click', e => {
     }
     save();
     renderPlanDyn();
+  } else if (a === 'infobignext') {
+    infoBigNext();
+    return;
+  } else if (a === 'infobigclose') {
+    INFO_BIG = null;
+    infoBigPaint();
+    return;
   } else if (a === 'selstrip') {
     if (infoTap(el)) return;
     state.selStrip = { i: +el.dataset.i, s: +el.dataset.s };
@@ -29547,6 +29924,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('askbox')) {
     pendingAsk = null;
     document.getElementById('askbox').remove();
+    return;
+  }
+  if (e.key === 'Escape' && INFO_BIG) {
+    INFO_BIG = null;
+    infoBigPaint();
     return;
   }
   if (e.key === 'Escape') {
@@ -34197,6 +34579,66 @@ document.addEventListener(
   },
   true
 );
+// Meldungen auf dunklem Grund (#plantoast, #undotoast) lassen sich zur Seite wegwischen; Länge und Anzeigedauer bleiben (Marty, 9.12.2026)
+(function () {
+  let sw = null;
+  const sel = '#plantoast.on, #undotoast';
+  const off = t => {
+    if (t.id === 'plantoast') {
+      clearTimeout(planToast.tm);
+      t.classList.remove('on');
+      t.style.translate = t.style.opacity = '';
+    } else {
+      clearTimeout(undoToast.tm);
+      t.remove();
+    }
+  };
+  document.addEventListener(
+    'pointerdown',
+    e => {
+      const t = e.target.closest && e.target.closest(sel);
+      sw = t ? { t, x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, on: false } : null;
+    },
+    true
+  );
+  document.addEventListener(
+    'pointermove',
+    e => {
+      if (!sw || e.pointerId !== sw.id) return;
+      const dx = e.clientX - sw.x,
+        dy = e.clientY - sw.y;
+      if (!sw.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) sw.on = true;
+      if (!sw.on) return;
+      sw.dx = dx;
+      sw.t.style.transition = 'none';
+      sw.t.style.translate = dx + 'px 0';
+      sw.t.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 240));
+    },
+    true
+  );
+  const end = e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const s = sw;
+    sw = null;
+    if (!s.on) return;
+    s.t.style.transition = '';
+    if (Math.abs(s.dx) > 60) {
+      off(s.t);
+      // der Klick nach dem Wischen soll nichts auslösen (Rückgängig-Knopf)
+      const eat = ev => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      window.addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', eat, true), 400);
+    } else {
+      s.t.style.translate = '';
+      s.t.style.opacity = '';
+    }
+  };
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', end, true);
+})();
 // ---------- Leistungsmessung am Gerät (Marty, 6.12.2026): nur mit #messen an der Adresse, für normale Nutzer unsichtbar
 // Misst, wie lange Zeichnen und Neuzeichnen dauern (Rechenzeit) und wie lange es bis zum nächsten sichtbaren Bild dauert
 // (Rechenzeit plus Aufbau und Malen durch den Browser, gemessen bis nach dem nächsten Bild). Beim Ziehen im Garten-Editor
