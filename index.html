@@ -450,7 +450,7 @@ details.replbad{margin-top:6px}
 
 .sleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:6px 0 0}
 .sleg .lg{display:inline-block;width:16px;height:8px;border-radius:3px}
-.sleg .lg.bed{background:#3E8E35}
+.sleg .lg.inbed{background:#3E8E35}
 .sleg .lg.harv{background:#E9AE1E;margin-left:8px}
 .rowcard{margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
 .woodframe{padding:10px}
@@ -507,7 +507,7 @@ body.gxform .gpop:not(.draftbar){display:none}
 .bedtitle{padding:0;margin:6px 24px 14px}
 @media (max-width:760px){.bedtitle{margin:10px 16px 14px}}
 .bedtitle .btn{background:rgb(251, 248, 238);height:38px}
-.sleg .lg, .lg.bed, .lg.harv{box-shadow:none;border:0;outline:0}
+.sleg .lg{box-shadow:none;border:0;outline:0}
 .needrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .needrow .nlbl{font-size:12.5px;color:var(--muted);font-weight:600}
 .mustchk{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;position:relative}
@@ -582,7 +582,6 @@ header.top{border-bottom:0}
 .legend .lgf.off i{filter:grayscale(1)}
 .gantt .ghead .gm{cursor:pointer}
 .weekbox{margin-bottom:16px}
-.weekbox.compact .wlist{max-height:360px;overflow-y:auto}
 .gantt .gsec{z-index:6}
 .gantt{min-width:860px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 0;position:relative}
 .gantt .today.drag span{z-index:1;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;cursor:ew-resize}
@@ -596,7 +595,6 @@ header.top{border-bottom:0}
 .wlist .wdone input{width:22px;height:22px;accent-color:var(--brand);cursor:pointer;margin:0}
 .wlist li.done .wl strong{text-decoration:line-through;opacity:.6}
 .wlist .wl .how, .panel .how{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
-.weekhead .widl{margin-left:auto;font-size:13.5px}
 .wlist .wl .warnline{display:block;margin-top:4px;font-size:13px}
 mark.warnmark{background:transparent;font-weight:700;border-radius:0;padding:0 0 0 6px;position:relative;border-left:0 !important;padding-left:10px !important}
 .band.sel::before{content:"";position:absolute;top:4px;bottom:4px;width:4px;z-index:2;left:-10px !important;border-radius:3px !important}
@@ -683,8 +681,6 @@ select, input[type=number], input[type=text], input[type=date], input[type=searc
 /* Wochenkopf: eine Zeile mit Pfeilen, Optionen darunter */
 .weekhead{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .weekhead h2{flex:1;text-align:center;font-size:17px;margin:0;white-space:nowrap}
-.weekopts{display:flex;align-items:center;gap:12px;margin:8px 0 12px;flex-wrap:wrap}
-.weekopts .widl{font-size:14px}
 /* Achtung-Hinweis als eigener Block, auch wenn es eng wird */
 .wlist .warnline .warnmark{display:block;white-space:normal}
 .wlist li .wl{min-width:0;flex:1}
@@ -709,14 +705,36 @@ body.v-kalender .main, body.v-kalender .calwrap, body.v-kalender .calmain{min-wi
 .calfilter .lgf.off{opacity:.45;background:transparent}
 .calfilter .lgf.off i{filter:grayscale(1)}
 .calfilter > summary.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;min-height:44px}
-.weekopts [data-a="weektoday"]{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 /* wie die Pfeile darüber */
 /* Zeitschätzung */
-.weekest{margin:6px 0 2px;font-size:14px;text-align:center}
+.weekest{margin:0 0 10px;font-size:14px;color:var(--muted)}
+/* Kalender, Woche (Marty, 10.12.2026): die Wochenwahl mit Jahr steht im Kopf statt der Jahreswahl; »Heute« rechts neben dem Filter */
+.top.cwk > .weekhead{margin:0}
+.top.cwk > .weekhead h2{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:0}
+.top.cwk > .weekhead .wkd{font-size:13px;font-weight:600;color:var(--muted)}
+.top.cwk > .hrow2 .wtoday{margin-left:auto}
+@media (max-width: 760px){body.v-kalender .main > header.top.cwk{grid-template-columns:minmax(0,1fr) auto}
+body.v-kalender .main > header.top.cwk > .weekhead{grid-column:1;grid-row:1;justify-self:stretch}
+body.v-kalender .main > header.top.cwk > .setbtn{grid-column:2}
+body.v-kalender .main > header.top.cwk > .hrow2{grid-column:1 / -1;justify-self:stretch;justify-content:flex-start}}
+/* Kästchen zum Abhaken 24 px, antippbar auf 44 px */
+.wlist .wdone{position:relative}
+.wlist .wdone::before{content:'';position:absolute;inset:-10px}
+.wlist .wdone input{width:24px !important;height:24px !important;flex:0 0 24px}
+/* gleiche Aufgaben in einer Karte, je Kultur eine Zeile */
+.wlist li.wgrp{flex-direction:column;align-items:stretch;gap:6px;padding-bottom:2px}
+.wlist .wgh{display:flex;align-items:flex-start;gap:10px}
+.wlist .wgh .dot{margin-top:5px}
+.wlist .wgl{list-style:none;margin:0;padding:0}
+.wlist .wgl li{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;min-height:44px;display:flex;align-items:center;gap:10px}
+.wlist .wgl .wl{padding:8px 0;text-align:left}
+.wlist .wgl .wl strong{display:inline}
+.wlist li.wgrp.done > .wgh .wl strong{text-decoration:line-through;opacity:.6}
+.calfilter .filterbox .fsep{flex-basis:100%;border-top:1px solid var(--line);margin:2px 0}
+.calfilter .filterbox .widl{min-height:44px;display:flex;align-items:center;gap:8px}
 .weekest strong{color:var(--ink)}
 .wlist li .wright{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
 .wlist li .wmin{font-size:12px;color:var(--muted);white-space:nowrap}
-.weekopts .widl{margin-left:auto !important}
 .glegend .lgdintro{margin:0 0 8px;font-size:13px;color:var(--muted)}
 /* Katalog: Kästchen und Zählung links */
 .katmeta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
@@ -882,6 +900,7 @@ body.v-garten .ecanvas.bleed .svgwrap.zoomed > svg.gsvg.edit{max-width:none}}
 input[type="checkbox"]{width:20px !important;height:20px !important;flex:0 0 20px}
 /* Saatgut-Lager: Schrift und Zeilenhöhe wie die übrigen Listen */
 .seedtbl{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px}
+.seedtbl.lagertbl{table-layout:auto} /* Menge so breit wie nötig, der Rest für Kultur und Zeitraum (vorher halb und halb, Zeiträume brachen um) */
 .seedtbl td{padding:6px;border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent);vertical-align:top;padding-top:9px;padding-bottom:9px;height:44px;box-sizing:border-box}
 .seedtbl td .sub{display:block;font-size:13px}
 .seedtbl th{font-size:13px}
@@ -1150,16 +1169,21 @@ svg.kplant .kshadow{fill:rgba(25,20,10,.22)}
 .gantt{display:flex;flex-direction:column}
 .gantt > .ghead{order:999;position:sticky;top:auto !important;bottom:0;margin:12px 0 0 !important;padding-top:6px;padding-bottom:26px;border-top:1px solid var(--line)}
 .gantt .wband{top:6px !important;bottom:66px !important}
-/* Jahreskalender am Handy ohne Querscrollen: Zeitachse über die volle Breite, Kulturname über dem Balken statt in eigener Spalte */
+/* Jahreskalender am Handy (Marty, 10.12.2026): Name links (118 px Text, bricht bei Bedarf um), Balken rechts, eine Zeile je Kultur ab 44 px;
+   die ganze Zeile öffnet das Blatt der Kultur, die Balken sind nur Bild (vorher 60 px je Kultur, Balken ab 7 px als Ziel) */
 @media (max-width: 760px){body.v-kalender .calmain{padding-bottom:0 !important;overflow-x:hidden}
-.gantt .grow{grid-template-columns:minmax(0,1fr);align-items:stretch;padding:4px 0 6px}
-.gantt .grow .glbl{position:static !important;box-shadow:none !important;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:2px 8px;min-height:0;padding:4px 12px 2px !important;background:transparent}
-.gantt .grow .gtrack{margin:0 12px;min-height:26px;height:26px}
+.gantt{--gl:138px !important}
+.gantt .grow{grid-template-columns:130px minmax(0,1fr);column-gap:8px;align-items:center;padding:0;min-height:44px;cursor:pointer}
+.gantt .grow .glbl{position:static !important;box-shadow:none !important;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:44px;padding:4px 0 4px 12px !important;background:transparent}
+.gantt .grow .glbl strong{font-size:13.5px;line-height:1.15;font-weight:800}
+.gantt .grow .glbl .sub{font-size:11.5px;line-height:1.2}
+.gantt .grow .gtrack{margin:0 12px 0 0;min-height:16px;height:16px;align-self:center}
+.gantt .grow .gtrack .seg{pointer-events:none}
 .gantt .ghead{grid-template-columns:minmax(0,1fr)}
 .gantt .ghead > span:first-child{display:none}
-.gantt .ghead .gm{margin:0 12px;font-size:11px}
+.gantt .ghead .gm{margin:0 12px 0 var(--gl);font-size:11px}
 .gantt .ghead .gm span{text-align:center;overflow:hidden}
-.gantt .ghead .wtrack{left:12px;right:12px}}
+.gantt .ghead .wtrack{left:var(--gl);right:12px}}
 /* Kalender am Handy: Monatsleiste fest am Bildschirm über den Hauptreitern; keine Linien oben und an der Leiste */
 @media (max-width: 760px){.gantt > .ghead{position:fixed !important;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom,0px)) !important;z-index:40;margin:0 !important;border-top:0 !important;background:var(--bg) !important}}
 /* Aufkleber in der Laube (Kommode »Saatgut«, Boden »Lager«): Klebeband oben, handschriftlich beschriftet */
@@ -1613,7 +1637,6 @@ body.bedfit #bedwrap .vbedwrap.bedpan > .kies{overflow:visible !important;width:
 #bedpos .bp-row .bp-track{flex:1}
 #bedpos .bp-arr{display:none;width:32px;height:32px;min-width:32px;font-size:18px}
 @media (hover: hover) and (pointer: fine){#bedpos .bp-arr{display:inline-flex;align-items:center;justify-content:center}}
-.yearnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13.5px}
 :root[data-theme="dark"] .weekcard .wkmore{color:color-mix(in srgb, var(--brand) 45%, #fff)}
 /* Desktop: »Bearbeiten« wie am Handy mittig unter dem Garten */
 @media (min-width: 761px){.ecanvas:has(> .gbar.viewbar){display:flex;flex-direction:column}
@@ -2161,7 +2184,7 @@ body.v-plan .main > header.top.phead > .tools{order:3;margin:0 !important;flex:0
 #askbox p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto}
 #askbox .askbox.preview p{white-space:pre-line;text-align:left}
 /* Rückfrage mit drei Möglichkeiten: untereinander, die Reihenfolge ist die Wichtigkeit */
-.askbox .row.col{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px;width:100% !important;min-width:0;box-sizing:border-box}
+.askbox .row.stack{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px;width:100% !important;min-width:0;box-sizing:border-box}
 /* Ernte ist warmes Gelb, nicht Rot: Rot heißt in der App Löschen oder Konflikt (Marty, 4.12.2026) */
 /* Datum der Kultur ist antippbar und trägt einen Stift: dort ändert man den Pflanztermin */
 .plbody .pldate{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 8px 0 0;border-radius:8px;color:inherit;font:inherit}
@@ -2197,7 +2220,7 @@ body.v-plan .main > header.top.phead > .tools{order:3;margin:0 !important;flex:0
 .hints li.hint .hintacts .btn:not(.ghost){background:#fff !important;color:#2B2824 !important;border:1px solid #fff !important}
 .hints li.hint .hintacts .btn.ghost{background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.75) !important}
 .bedraster .rctl .btn{width:44px;height:44px;min-height:44px;padding:0;font-size:20px;line-height:1;justify-content:center}
-.askbox .row.col .btn{width:100%;justify-content:center;text-align:center;margin:0}
+.askbox .row.stack .btn{width:100%;justify-content:center;text-align:center;margin:0}
 
 #undotoast .btn{min-height:40px;white-space:nowrap;flex:0 0 auto}
 @media (max-width: 760px){#plantoast{bottom:calc(150px + env(safe-area-inset-bottom,0px)) !important}}
@@ -2484,6 +2507,20 @@ body.v-katalog .mlist .kgh{top:130px !important}}
 .ghintsheet .hints li.hint.igrp:not(.ignored) .igrows li{border-top-color:rgba(255,255,255,.35)}
 .ghintsheet .hints li.hint.igrp:not(.ignored) .igrows li > button[data-a="goitem"]{color:#fff !important}
 .ghintsheet .hints li.hint.igrp .igrows .ignbtn{position:static !important;flex:none;margin:4px 0 !important}
+/* Einstellungen (Marty, 10.12.2026): Datenschutz als Zeile mit Pfeil und als Unterseite; Spätfrost als ein Datum; Häkchen-Zeilen 44 px; Links lesbar */
+.setdlg .setrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0;text-align:left}
+.setdlg .setrow h3{margin:0}
+.setdlg .setrow .chev{font-size:22px;color:var(--muted);margin-right:12px}
+.setdlg.setpage .sethandle .lpback{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:2px;padding:0 14px 0 8px}
+.setdlg.setpage .lpback svg{flex:0 0 auto;width:18px;height:18px}
+.setdlg.setpage .sethead .lpback{display:inline-flex;align-items:center;gap:2px;padding:0 14px 0 8px;margin-right:12px}
+.fgrid .frostrow{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.fgrid .frostrow .frostin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.setdlg .setchk{min-height:44px;align-items:center}
+.dstext a{color:var(--brand-ink, #3f5a14) !important}
+:root[data-theme="dark"] .dstext a{color:#b9d27a !important}
+.fgrid .frostrow .frostin select, .fgrid .frostrow .frostin input{width:100%}
+.calwrap .panel .calort{margin:4px 0 2px;font-weight:700}
 </style>
 </head>
 <body>
@@ -2532,7 +2569,7 @@ const MONS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'O
 const STORE = 'groeoenkram-v1',
   STORE_OLD = ['beetplaner-proto-v2']; // Speicherplatz im Browser; alte Namen werden einmalig übernommen
 const ERRKEY = STORE + '-fehler'; // Fehlerprotokoll (17-app-rahmen); hier oben, weil die Einstellungen es schon beim ersten Zeichnen lesen können
-const APP_VERSION = '1.9.2';
+const APP_VERSION = '1.9.3';
 let RESCUE = null,
   FRESH = false,
   NEWS_SHOW = null; // FRESH: erster Start ohne gespeicherte Daten // Rohtext gespeicherter Daten, die sich nicht lesen ließen: wird nie überschrieben, bis die Nutzerin entscheidet
@@ -3547,7 +3584,6 @@ function beginnerUI(s) {
     calViewUser: false,
     calSel: null,
     week: null,
-    calPrevYear: null,
     clearSel: {},
     uiLegend: false,
     uiBed: false,
@@ -3651,6 +3687,7 @@ let state;
 function closeSheets(s) {
   [
     'settingsOpen',
+    'regionOwn',
     'gHintsOpen',
     'calSheet',
     'replOpen',
@@ -3666,13 +3703,20 @@ function closeSheets(s) {
   ].forEach(k => {
     if (s[k]) s[k] = false;
   });
-  ['katDetail', 'mSheet', 'selRow', 'selP', 'selStrip', 'dateDraft', 'houseSel', 'moveP', 'plNone'].forEach(k => {
+  ['setPage', 'katDetail', 'mSheet', 'selRow', 'selP', 'selStrip', 'dateDraft', 'houseSel', 'moveP', 'plNone'].forEach(k => {
     if (s[k] != null) s[k] = null;
   });
   return s;
 }
 // Neu in dieser Version: einmal nach dem Update gezeigt (nur die wichtigsten Punkte)
 const NEWS = {
+  '1.9.3': [
+    'Kalender, Woche: oben die Woche mit Jahr, die Pfeile blättern auch über den Jahreswechsel; »Heute« springt in die laufende Woche, »Nur ideale Zeitpunkte« steht im Filter. Gleiche Aufgaben stehen in einer Karte, etwa »Vlies bereithalten« mit einem Kästchen je Kultur.',
+    'Kalender, Jahr: Name links, Balken rechts, eine Zeile je Kultur; Antippen der Zeile zeigt alle Aufgaben der Kultur. Im Planjahr öffnet die Woche auf Anfang März.',
+    'Einstellungen kürzer: neuer Abschnitt »Planung« (Personen, Spätfrost, Anzuchtorte), Region nur ohne Postleitzahl, Datenschutz als eigene Seite, Tutorial mit einem Knopf zum Beenden oder Neustarten.',
+    'Laube: Saatgut-Liste in Zehen, Knollen und Pflanzen wie die Auspflanzen-Karten.',
+    'Behoben: Knoblauch und Wintererbse hatten Aufgaben zur falschen Zeit (Ernte im März, Pflege vor der Saat); das Lager zählte Winterspinat doppelt; bei der Anzucht stand der Ort missverständlich neben dem Beet.'
+  ],
   '1.9.2': [
     'Das Blatt einer Reihe ist neu aufgebaut: ein Zeitbalken für alle Kulturen, je Kultur aufklappbar Termin, Methode, Menge und die Knöpfe. Ersetzen, Ergänzen und Hinzufügen öffnen eine Liste mit Suche; Änderungen lassen sich rückgängig machen.',
     'Methoden: Im Katalog legst du je Kultur fest, welche Methoden du machen willst; die App wählt je Satz die passende, etwa im Frühjahr vorgezogen, später direkt gesät.',
@@ -3872,6 +3916,7 @@ function migrateState(s) {
   delete s.kAddK;
   delete s.kToolOpen; // Bearbeitungsmodus nie gespeichert übernehmen
   delete s.bk; // Auswahl des früheren Bestand-Formulars am Flächenkompost
+  delete s.calPrevYear; // früher: Jahr vor dem Sprung auf »heute« im Kalender (entfällt seit 10.12.2026)
   delete s.lblOpen; // Namensblatt im Beetplan, ersetzt durch die Pflanz-Infos (8.12.2026)
   delete s.fldHl;
   delete s.tabOrder; // Beete stehen alphabetisch (8.12.2026)
@@ -4354,7 +4399,8 @@ function resolve(k, start) {
       v,
       b,
       wb,
-      pend
+      pend,
+      bez: z.bezug
     };
     if (s.typ === 'Ernte') {
       const m = r.notiz.match(/(\d+) Wochen/);
@@ -7448,7 +7494,8 @@ function permHarvestAll() {
   return ch;
 }
 function tasksForPlanting(p, where) {
-  const ts = tasksForPlantingBase(p, where);
+  // was erst im Folgejahr fällig ist, erscheint dort über den Bestand, nicht im Pflanzjahr
+  const ts = tasksForPlantingBase(p, where).filter(t => !(p.e > 365) || t.early <= 365);
   if (!(PERENNIAL_ROW[p.k] || p.perm)) return ts;
   const st = standFilter(ts, p);
   if (!(p.s > 1)) return st;
@@ -7566,8 +7613,19 @@ function tasksForPlantingBase(p, where) {
       extra.push({ typ: 'Abhärten', v: bed.v - 10, b: bed.v - 3, ort: 'draußen, geschützt', q: 'P', _cat: 'anzucht' });
     }
   }
+  // Über den Winter (Knoblauch, Wintererbse …): Schritte nach dem Säen oder Stecken mit festem Datum (Ernte 1. Juli) liegen im Jahr nach dem Pflanztermin,
+  // nicht um den Versatz der Pflanzung verschoben (vorher lag die Knoblauch-Ernte im März, die der Wintererbse vor der Saat; 10.12.2026)
+  const bedAt = bed ? bed.v + off : null,
+    afterBed = new Set(bed ? rs.slice(rs.findIndex(r => r.v === bed.v && isBed(r, k)) + 1) : []),
+    winterDate = r => {
+      if (!(p.e > 365) || bedAt === null || r.bez !== 'Datum' || !afterBed.has(r)) return null;
+      let sh = 0;
+      while (r.v + sh < bedAt) sh += 365;
+      return Object.assign({}, r, { v: r.v + sh, b: r.b + sh, end: r.end && r.end + sh });
+    };
   const tasks = extra.concat(rs).map((r, i) => {
-    const t = mkTask(p.id + ':' + i, short(p.k), where, r, k, off);
+    const w = winterDate(r),
+      t = w ? mkTask(p.id + ':' + i, short(p.k), where, w, k, 0) : mkTask(p.id + ':' + i, short(p.k), where, r, k, off);
     if (r._cat) t.cat = r._cat;
     return t;
   });
@@ -7831,13 +7889,13 @@ function cloudStatus() {
         new Date(CLOUD.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) +
         '.'
       : 'Automatische Sicherung im claude.ai-Konto ist aktiv.'
-    : 'Eine automatische Sicherung gibt es hier nicht; bitte regelmäßig herunterladen.';
+    : ''; // ohne Kontosicherung steht der Hinweis schon im Satz darüber
 }
 function backupSection() {
   return setSec(
     'uiSetBk',
     'Datensicherung',
-    '<p class="sub">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, besonders nach dem Eintragen von Bestand. ' +
+    '<p class="sub">Deine Daten liegen nur auf diesem Gerät. Lade regelmäßig eine Sicherung herunter. ' +
       (state.lastExport
         ? 'Letzte heruntergeladene Sicherung: ' +
           new Date(state.lastExport).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) +
@@ -10935,6 +10993,21 @@ const ICON_GEAR =
   '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 // Einstellungen: Darstellung, Datensicherung, Daten löschen
 function settingsDialog() {
+  if (state.setPage === 'ds')
+    return (
+      '<div class="setov" data-a="settingsclose"></div><div class="setdlg setpage" role="dialog" aria-modal="true" aria-label="Datenschutz">' +
+      (isMobile()
+        ? '<div class="sheethandle sethandle" data-setsheet-handle="1"><button class="btn small ghost lpback" data-a="setpageback">' +
+          ICON_BACK +
+          ' Einstellungen</button><span></span><button class="iconbtn" data-a="settingsclose" aria-label="Schließen">✕</button></div>' +
+          '<div class="sethead"><h2>Datenschutz</h2></div>'
+        : '<div class="sethead"><button class="btn small ghost lpback" data-a="setpageback">' +
+          ICON_BACK +
+          ' Einstellungen</button><h2>Datenschutz</h2><button class="iconbtn" data-a="settingsclose" aria-label="Schließen">✕</button></div>') +
+      '<div class="dstext">' +
+      privacyHtml() +
+      '</div></div>'
+    );
   return (
     '<div class="setov" data-a="settingsclose"></div><div class="setdlg" role="dialog" aria-modal="true" aria-label="Einstellungen">' +
     (isMobile()
@@ -10959,10 +11032,12 @@ function settingsDialog() {
         '<label class="chk setchk"><input type="checkbox" data-c="glossoff"' +
         (state.glossOff ? '' : ' checked') +
         '> Fachbegriffe erklären (unterstrichen, mit Erklärung beim Antippen)</label>' +
-        '<h4 class="seth4">Tutorial</h4>' +
-        '<label class="chk setchk"><input type="checkbox" data-a="tourset"' +
-        (state.tour && (state.tour.status === 'active' || state.tour.status === 'later' || state.tour.status === 'new') ? ' checked' : '') +
-        '> Der Regenwurm zeigt mir die ersten Schritte</label><div class="row"><button class="btn small ghost" data-a="tourrestart">Tutorial von vorn beginnen</button></div><p class="sub">Jederzeit auch über die Wurmkiste im Haus erreichbar.</p>' +
+        // ein Knopf, der zeigt, was geht (Marty, 11.12.2026): solange der Wurm aktiv ist »Tutorial beenden«, sonst »Tutorial von vorn«
+        '<h4 class="seth4">Tutorial</h4><div class="row">' +
+        (!state.tour || state.tour.status === 'done' || state.tour.status === 'skipped'
+          ? '<button class="btn small ghost" data-a="tourrestart">Tutorial von vorn</button>'
+          : '<button class="btn small ghost" data-a="tourend">Tutorial beenden</button>') +
+        '</div>' +
         '<h4 class="seth4">Arbeitstempo</h4>' +
         '<div class="seg2 sm" role="group" aria-label="Arbeitstempo">' +
         ['gemaechlich', 'normal', 'zuegig']
@@ -10981,13 +11056,12 @@ function settingsDialog() {
         '<h4 class="seth4">Erinnerungen</h4>' +
         remindBody()
     ) +
-    setSec('uiSetGarden', 'Gärten', baseSettings(true, true)) +
+    setSec('uiSetGarden', 'Garten', baseSettings(true, true)) +
+    // Planung (Marty, 10.12.2026): die drei Werte, nach denen die App plant
+    setSec('uiSetPlan', 'Planung', planFields()) +
     backupSection() +
-    '<details class="setsec fold" data-ui="uiSetDs"' +
-    (state.uiSetDs === true ? ' open' : '') +
-    '><summary><h3>Datenschutz</h3></summary><div class="setbody dstext">' +
-    privacyHtml() +
-    '</div></details>' +
+    // Datenschutz als eigene Seite im Blatt (Marty, 10.12.2026), zurück wie bei den Listen im Reihenblatt
+    '<button class="setrow" data-a="setpage" data-v="ds"><h3>Datenschutz</h3><span class="chev" aria-hidden="true">›</span></button>' +
     setSec(
       'uiSetDel',
       'Daten löschen',
@@ -11036,13 +11110,26 @@ function renderGarten() {
     ghSheet
   );
 }
-function siteFields(noName, withLoc, noFrost) {
+function siteFields(noName, withLoc) {
   const g = state.garden;
   return (
     '<div class="fgrid">' +
     (noName ? '' : '<label>Name des Gartens<input data-f="name" value="' + escRaw(g.name) + '"></label>') +
     (withLoc ? locFields() : '') +
-    (noFrost ? '' : frostFields()) +
+    frostFields() +
+    azFields() +
+    persField() +
+    '</div>'
+  );
+}
+function persField() {
+  return '<label>Personen im Haushalt<input data-f="haushalt" type="number" min="1" max="8" value="' + state.garden.haushalt + '"></label>';
+}
+function planFields() {
+  return '<div class="fgrid">' + persField() + frostFields() + azFields() + '</div>';
+}
+function azFields() {
+  return (
     '<div class="azorte" role="group" aria-label="Anzuchtorte"><span class="azh">Anzuchtorte</span>' +
     azAvail()
       .map(
@@ -11058,10 +11145,7 @@ function siteFields(noName, withLoc, noFrost) {
       .join('') +
     '<span class="sub">' +
     azHint() +
-    '</span></div>' +
-    '<label>Personen im Haushalt<input data-f="haushalt" type="number" min="1" max="8" value="' +
-    g.haushalt +
-    '"></label></div>'
+    '</span></div>'
   );
 }
 function locFields() {
@@ -11085,7 +11169,17 @@ function locFields() {
         (state.wxOn ? ' checked' : '') +
         '><span>Wetter abrufen<br><span class="sub">Sendet den Standort des Gartens an den Wetterdienst Open-Meteo.</span></span></label>'
       : '') +
-    '<label>Region (für den Sonnenstand)<select data-c="region">' +
+    (g.plz ? '' : regionFields())
+  );
+}
+// ohne Postleitzahl: Region für den Sonnenstand, eigener Breitengrad nur bei Bedarf (Marty, 10.12.2026)
+function regionFields() {
+  const g = state.garden,
+    own = !LIGHT_REGIONS.some(r => Math.abs(g.lat - r[1]) < 0.01);
+  return (
+    '<label>' +
+    (state.view === 'setup' ? 'Region (für den Sonnenstand)' : 'Ohne Postleitzahl: Region (für den Sonnenstand)') +
+    '<select data-c="region">' +
     LIGHT_REGIONS.map(
       r =>
         '<option value="' +
@@ -11099,11 +11193,11 @@ function locFields() {
         '° N)</option>'
     ).join('') +
     '<option value="x"' +
-    (LIGHT_REGIONS.some(r => Math.abs(g.lat - r[1]) < 0.01) ? '' : ' selected') +
+    (own ? ' selected' : '') +
     '>eigener Breitengrad</option></select></label>' +
-    '<label>Breitengrad<input data-f="lat" type="number" step="0.1" min="35" max="65" value="' +
-    g.lat +
-    '"></label>'
+    (own || state.regionOwn
+      ? '<label>Breitengrad<input data-f="lat" type="number" step="0.1" min="35" max="65" value="' + g.lat + '"></label>'
+      : '')
   );
 }
 // ----- Einrichtung
@@ -11585,11 +11679,14 @@ function anzuchtGroup() {
       if (same) {
         same.min = (same.min || 0) + (st.min || 0);
         same.where = same.where + '; ' + (st.where || '').replace(/^Anzucht für /, '');
+        (st.go || []).forEach(x => {
+          if (!(same.go || (same.go = [])).some(y => y.lbl === x.lbl)) same.go.push(x);
+        }); // »Zeigen« für jeden Platz (vorher nur der erste)
         same.notiz = (same.notiz || '').replace(
           /^\d+ Pflanzen/,
           m => parseInt(m, 10) + parseInt((st.notiz || '').match(/^\d+/) || 0, 10) + ' Pflanzen'
         );
-      } else g.steps.push(Object.assign({}, st));
+      } else g.steps.push(Object.assign({}, st, { go: (st.go || []).slice() }));
     });
   });
   return Object.values(byK)
@@ -11626,7 +11723,7 @@ function renderKalender() {
     const fold = state.calFold || {};
     body =
       '<div class="gantt"><div class="ghead"><span></span><div class="gm">' +
-      MONS.map(m => '<span>' + m + '</span>').join('') +
+      MONS.map(m => '<span>' + (isMobile() ? m.charAt(0) : m) + '</span>').join('') + // am Handy nur der Anfangsbuchstabe: die Achse steht neben der Namensspalte
       '</div>' +
       '<div class="wtrack" data-cal-track="1" aria-hidden="true" style="background:' +
       frostGradient() +
@@ -11662,6 +11759,8 @@ function renderKalender() {
             head +
             '<div class="grow' +
             (state.calPanel === 'row' && state.calRowKey === g.label + '|' + area0 ? ' rsel' : '') +
+            '" data-a="calrow" data-gi="' + // die ganze Zeile öffnet das Blatt der Kultur (am Handy sind die Balken nur Bild)
+            gi +
             '"><button class="glbl" data-a="calrow" data-gi="' +
             gi +
             '">' +
@@ -11748,14 +11847,22 @@ function renderKalender() {
           '</button>'
       )
       .join('');
-  const nOn = Object.keys(CATS).filter(c => !hid[c]).length,
+  const idealChk =
+      cv === 'Woche'
+        ? '<label class="chk widl"><input type="checkbox" data-c="calideal"' +
+          (state.calIdeal ? ' checked' : '') +
+          '> Nur ideale Zeitpunkte</label>'
+        : '',
+    // Zahl der gesetzten Einschränkungen (ausgeblendete Arten, »nur ideal«); kurz, damit Woche/Jahr, Filter und »Heute« auch bei 360 px in eine Zeile passen
+    nFil = Object.keys(CATS).filter(c => hid[c]).length + (cv === 'Woche' && state.calIdeal ? 1 : 0),
     filterBtn =
       '<details class="calfilter"' +
       (state.calFilterOpen ? ' open' : '') +
       '><summary class="btn small ghost">Filter' +
-      (nOn < Object.keys(CATS).length ? ' (' + nOn + ' von ' + Object.keys(CATS).length + ')' : '') +
+      (nFil ? ' (' + nFil + ')' : '') +
       ' <span class="tri" aria-hidden="true"></span></summary><div class="filterbox">' +
       legend +
+      (idealChk ? '<div class="fsep"></div>' + idealChk : '') +
       '</div></details>';
   const dk = sel ? state.year + ':' + sel.id : '';
   const det = sel
@@ -11768,6 +11875,9 @@ function renderKalender() {
       ': ' +
       esc(sel.typ) +
       '</h2>' +
+      // Anzucht (Aussaat drinnen, Pikieren, Abhärten): erst wo man es tut, dann wofür (»für Gewächshaus, Reihe 1«); vorher stand beides in einer Zeile
+      // und las sich wie »im Gewächshaus aussäen« (Marty, 10.12.2026)
+      (offBed(sel) ? '<p class="calort">' + esc(sel.ort) + '</p>' : '') +
       // Ort mit »Zeigen« wie im Katalog (Marty, 10.12.2026); mehrere Plätze je eine Zeile
       (sel.go && sel.go.length
         ? '<ul class="calgo">' +
@@ -11775,15 +11885,16 @@ function renderKalender() {
             .map(
               (g, n) =>
                 '<li><span class="sub">' +
+                (offBed(sel) ? 'für ' : '') +
                 esc(g.lbl) +
-                (n === 0 && sel.ort && sel.ort !== 'Beet' ? ', ' + esc(sel.ort) : '') +
+                (!offBed(sel) && n === 0 && sel.ort && sel.ort !== 'Beet' ? ', ' + esc(sel.ort) : '') +
                 '</span><button class="btn small ghost" data-a="calgoto" data-g="' +
                 esc(JSON.stringify(g)) +
                 '">Zeigen</button></li>'
             )
             .join('') +
           '</ul>'
-        : '<span class="sub">' + esc(sel.where) + (sel.ort && sel.ort !== 'Beet' ? ', ' + esc(sel.ort) : '') + '</span>') +
+        : '<span class="sub">' + esc(sel.where) + (!offBed(sel) && sel.ort && sel.ort !== 'Beet' ? ', ' + esc(sel.ort) : '') + '</span>') +
       '<h3>Zeitfenster</h3><div class="win" style="background:' +
       CATS[sel.cat][2] +
       '"><span style="left:' +
@@ -11806,7 +11917,9 @@ function renderKalender() {
       ((noteShown(sel) && !hasWarn(noteShown(sel))) || sel.wdh
         ? '<p class="note">' + esc([hasWarn(noteShown(sel)) ? '' : noteShown(sel), sel.wdh].filter(Boolean).join('; ')) + '</p>'
         : '') +
-      (howPlain(sel.typ, sel.name) ? '<h3>So geht’s</h3><p class="how">' + esc(howPlain(sel.typ, sel.name)) + '</p>' : '') +
+      (howPlain(sel.typ, sel.name, sel.cat)
+        ? '<h3>So geht’s</h3><p class="how">' + esc(howPlain(sel.typ, sel.name, sel.cat)) + '</p>'
+        : '') +
       (state.done[dk] ? '<p class="sub">Erledigt am ' + esc(state.done[dk]) + '.</p>' : '')
     : '<p class="sub">Keine Aufgaben. Wähle im Katalog, was du anbauen möchtest.</p>';
   const rowDet = rowG
@@ -11848,20 +11961,25 @@ function renderKalender() {
       (rowG ? rowDet : det) +
       '</aside>' +
       (sheet ? '<div class="sheetov" data-a="calsheetclose"></div>' : '');
+  const wsH = weekStart(today),
+    wk = cv === 'Woche';
   return (
-    '<header class="top"><h1 class="sr">Kalender</h1>' +
-    yearBar() +
+    '<header class="top' +
+    (wk ? ' cwk' : '') +
+    '"><h1 class="sr">Kalender</h1>' +
+    (wk ? weekHead(wsH, wsH + 6) : yearBar()) +
     '<div class="hrow2"><div class="seg2" role="group" aria-label="Ansicht">' +
     (isMobile() ? ['Woche', 'Jahr'] : ['Jahr', 'Woche'])
       .map(v => '<button data-a="calview" data-v="' + v + '" aria-pressed="' + (cv === v) + '">' + v + '</button>')
       .join('') +
     '</div>' +
     (isMobile() ? filterBtn : '') +
+    (wk && !weekIsToday(wsH) ? '<button class="btn small ghost wtoday" data-a="weektoday">Heute</button>' : '') +
     '</div><button class="iconbtn setbtn" data-a="settings" aria-label="Einstellungen" title="Einstellungen">' +
     ICON_GEAR +
     '</button>' +
     '</header>' +
-    (isMobile() ? '' : '<div class="legend">' + legend + '</div>') +
+    (isMobile() ? '' : '<div class="legend">' + legend + idealChk + '</div>') +
     '<div class="calwrap"><section class="calmain">' +
     body +
     '</section>' +
@@ -12277,8 +12395,39 @@ function renderKatDetail() {
   );
 }
 
-// Aufgaben der gewählten Woche, gefiltert nach Aufgaben-Art
-function weekBlock(all, today, compact) {
+// Kopf der Wochenansicht (Marty, 10.12.2026): eine Zeitwahl, die Woche mit Jahr; blättert über den Jahreswechsel.
+// Zweizeilig (KW und Jahr, darunter die Tage), damit es auch bei 360 px neben das Zahnrad passt (Marty, 19:08)
+function weekLabel(ws, we) {
+  const y = state.year,
+    part = d => (d < 1 ? [fmt(d + 365), y - 1] : d > 365 ? [fmt(d - 365), y + 1] : [fmt(d), y]),
+    [fa, ya] = part(ws),
+    [fz] = part(we);
+  return (
+    '<span class="wkn">KW ' +
+    kw(Math.max(1, ws)) +
+    ' · ' +
+    ya +
+    '</span><span class="wkd">' +
+    (fa.split(' ')[1] === fz.split(' ')[1] ? fa.split(' ')[0] + '–' + fz : fa + ' – ' + fz) +
+    '</span>'
+  );
+}
+function weekHead(ws, we) {
+  return (
+    '<div class="weekhead"><button class="iconbtn" data-a="week" data-d="-7" aria-label="Vorige Woche">‹</button><h2>' +
+    weekLabel(ws, we) +
+    '</h2><button class="iconbtn" data-a="week" data-d="7" aria-label="Nächste Woche">›</button></div>'
+  );
+}
+// »Heute« nur, wenn eine andere Woche zu sehen ist (ersetzt »Zu heute« und »Aktuell«)
+function weekIsToday(ws) {
+  return state.year === new Date().getFullYear() && ws === weekStart(todayDoy());
+}
+const fmtN = d => fmt(d).replace(/ /g, ' '); // ein Datum bricht nicht um
+// Anzucht-Schritt an einem anderen Ort als dem Beet (Fensterbank, draußen geschützt …)
+const offBed = t => (t.cat === 'aussaat' || t.cat === 'anzucht') && !!t.ort && t.ort !== 'Beet';
+// Aufgaben der gewählten Woche, gefiltert nach Aufgaben-Art; gleiche Aufgaben (z. B. »Vlies bereithalten«) stehen in einer Karte, je Kultur eine Zeile
+function weekBlock(all, today) {
   const ws = weekStart(today),
     we = ws + 6,
     hid = state.calHide || {};
@@ -12290,78 +12439,124 @@ function weekBlock(all, today, compact) {
           ((t.early <= we && t.late >= ws) || (t.late > 365 && t.late - 365 >= ws && ws < 60)) &&
           (!ideal || (t.is <= we && t.ie >= ws))
       )
-      .sort((a, b) => a.is - b.is); // nur Aufgaben, deren idealer Zeitraum in diese Woche fällt
-  const cyw = new Date().getFullYear(),
-    yn =
-      !compact && state.year !== cyw && state.years[cyw]
-        ? '<div class="yearnote" role="status"><span>Du siehst das Planjahr ' +
-          state.year +
-          '.</span><button class="btn small ghost" data-a="weektoday">Zu heute</button></div>'
-        : '';
+      .sort((a, b) => a.is - b.is);
+  const statusOf = t =>
+    t.is <= we && t.ie >= ws
+      ? ['jetzt ideal', 'st-now']
+      : we < t.is
+        ? ['früh möglich', 'st-early']
+        : ['spät dran', 'st-late']; /* bezogen auf die ganze Woche */
+  const isDone = t => !!state.done[state.year + ':' + t.id],
+    box = t =>
+      '<label class="wdone" title="Erledigt"><input type="checkbox" data-c="donecb" data-id="' +
+      t.id +
+      '"' +
+      (isDone(t) ? ' checked' : '') +
+      '><span class="sr">Erledigt</span></label>',
+    mins = t => fmtDur((t.min || 0) * (TEMPO[state.tempo || 'normal'] || 1)),
+    pill = st => '<span class="status ' + st[1] + '">' + st[0] + '</span>';
+  const groups = [];
+  items.forEach(t => {
+    const g = groups.find(x => x.typ === t.typ && x.cat === t.cat);
+    if (g) g.ts.push(t);
+    else groups.push({ typ: t.typ, cat: t.cat, ts: [t] });
+  });
+  const one = t =>
+    '<li class="' +
+    (isDone(t) ? 'done' : '') +
+    '">' +
+    box(t) +
+    '<span class="dot" style="background:' +
+    CATS[t.cat][1] +
+    '"></span><button data-a="calsel" data-id="' +
+    t.id +
+    '" class="wl"><strong>' +
+    esc(t.name) +
+    ': ' +
+    esc(t.typ) +
+    '</strong><span class="sub">' +
+    esc(t.where) +
+    ', ' +
+    fmtN(t.early) +
+    ' bis ' +
+    fmtN(t.late) +
+    '</span>' +
+    warnHtml(t) +
+    (howPlain(t.typ, t.name, t.cat) ? '<span class="how">' + esc(howPlain(t.typ, t.name, t.cat)) + '</span>' : '') +
+    '</button><span class="wright">' +
+    pill(statusOf(t)) +
+    (t.min ? '<span class="wmin">≈ ' + mins(t) + '</span>' : '') +
+    '</span></li>';
+  const many = g => {
+    const ts = g.ts,
+      sts = ts.map(statusOf),
+      sameSt = sts.every(x => x[0] === sts[0][0]),
+      sameMin = ts.every(t => (t.min || 0) === (ts[0].min || 0)),
+      hows = ts.map(t => howPlain(t.typ, t.name, t.cat) || ''),
+      how = hows.every(h => h === hows[0]) ? hows[0] : '',
+      sameE = ts.every(t => t.early === ts[0].early),
+      sameL = ts.every(t => t.late === ts[0].late),
+      span = t => ', ' + fmtN(t.early) + ' bis ' + fmtN(t.late); // gemeinsamer Zeitraum oben, sonst je Zeile
+    return (
+      '<li class="wgrp' +
+      (ts.every(isDone) ? ' done' : '') +
+      '"><div class="wgh"><span class="dot" style="background:' +
+      CATS[g.cat][1] +
+      '"></span><div class="wl"><strong>' +
+      esc(g.typ) +
+      '</strong><span class="sub">' +
+      ts.length +
+      ' Kulturen' +
+      (sameE && sameL ? span(ts[0]) : sameL ? ', bis ' + fmtN(ts[0].late) : '') +
+      '</span>' +
+      (how ? '<span class="how">' + esc(how) + '</span>' : '') +
+      '</div><span class="wright">' +
+      (sameSt ? pill(sts[0]) : '') +
+      (ts[0].min || !sameMin
+        ? '<span class="wmin">≈ ' +
+          (sameMin ? mins(ts[0]) + ' je' : fmtDur(ts.reduce((x, t) => x + (t.min || 0), 0) * (TEMPO[state.tempo || 'normal'] || 1))) +
+          '</span>'
+        : '') +
+      '</span></div><ul class="wgl">' +
+      ts
+        .map(
+          (t, i) =>
+            '<li class="' +
+            (isDone(t) ? 'done' : '') +
+            '">' +
+            box(t) +
+            '<button data-a="calsel" data-id="' +
+            t.id +
+            '" class="wl"><strong>' +
+            esc(t.name) +
+            '</strong> <span class="sub">' +
+            esc(t.where) +
+            (sameL ? '' : span(t)) +
+            '</span>' +
+            warnHtml(t) +
+            '</button>' +
+            (sameSt ? '' : pill(sts[i])) +
+            '</li>'
+        )
+        .join('') +
+      '</ul></li>'
+    );
+  };
   return (
-    yn +
-    '<div class="weekbox' +
-    (compact ? ' compact' : '') +
-    '"><div class="weekhead"><button class="iconbtn" data-a="week" data-d="-7" aria-label="Vorige Woche">‹</button><h2>KW ' +
-    kw(Math.max(1, ws)) +
-    ' · ' +
-    fmt(Math.max(1, ws)) +
-    ' – ' +
-    fmt(Math.min(365, we)) +
-    '</h2><button class="iconbtn" data-a="week" data-d="7" aria-label="Nächste Woche">›</button></div>' +
+    '<div class="weekbox">' +
     (items.length
-      ? '<div class="weekest">Geschätzt <strong>' +
-        durRange(items.reduce((x, t) => x + (t.min || 0), 0)) +
-        '</strong> für ' +
+      ? '<div class="weekest">' +
         items.length +
         ' Aufgabe' +
         (items.length === 1 ? '' : 'n') +
+        ' · etwa ' +
+        durRange(items.reduce((x, t) => x + (t.min || 0), 0)) +
         '</div>'
       : '') +
-    '<div class="weekopts"><button class="btn small ghost" data-a="weektoday">Aktuell</button><label class="chk widl"><input type="checkbox" data-c="calideal"' +
-    (ideal ? ' checked' : '') +
-    '> Nur ideale Zeitpunkte</label></div><ul class="wlist">' +
-    (items
-      .map(t => {
-        const status =
-          t.is <= we && t.ie >= ws ? ['jetzt ideal', 'st-now'] : we < t.is ? ['früh möglich', 'st-early'] : ['spät dran', 'st-late'];
-        /* bezogen auf die ganze Woche */ const dn = !!state.done[state.year + ':' + t.id];
-        return (
-          '<li class="' +
-          (dn ? 'done' : '') +
-          '"><label class="wdone" title="Erledigt"><input type="checkbox" data-c="donecb" data-id="' +
-          t.id +
-          '"' +
-          (dn ? ' checked' : '') +
-          '><span class="sr">Erledigt</span></label><span class="dot" style="background:' +
-          CATS[t.cat][1] +
-          '"></span><button data-a="calsel" data-id="' +
-          t.id +
-          '" class="wl"><strong>' +
-          esc(t.name) +
-          ': ' +
-          esc(t.typ) +
-          '</strong><span class="sub">' +
-          esc(t.where) +
-          ', ' +
-          fmt(t.early) +
-          ' bis ' +
-          fmt(t.late) +
-          '</span>' +
-          warnHtml(t) +
-          (howPlain(t.typ, t.name) ? '<span class="how">' + esc(howPlain(t.typ, t.name)) + '</span>' : '') +
-          '</button><span class="wright"><span class="status ' +
-          status[1] +
-          '">' +
-          status[0] +
-          '</span>' +
-          (t.min ? '<span class="wmin">≈ ' + fmtDur((t.min || 0) * (TEMPO[state.tempo || 'normal'] || 1)) + '</span>' : '') +
-          '</span></li>'
-        );
-      })
-      .join('') ||
+    '<ul class="wlist">' +
+    (groups.map(g => (g.ts.length > 1 ? many(g) : one(g.ts[0]))).join('') ||
       '<li class="sub">Keine Aufgaben in dieser Woche' +
-        (Object.keys(hid).some(k => hid[k]) ? ' für die eingeblendeten Arten' : '') +
+        (Object.keys(hid).some(k => hid[k]) || ideal ? ' für die gewählten Filter' : '') +
         '.</li>') +
     '</ul></div>'
   );
@@ -12755,7 +12950,7 @@ function remindBody() {
         '> Täglich vor Nachtfrost warnen, wenn Empfindliches im Beet steht</label>' +
         (typeof state.garden.lon === 'number' && state.wxOn
           ? ''
-          : '<p class="sub">Dafür in den Einstellungen unter »Gärten« die Postleitzahl eintragen und »Wetter abrufen« einschalten.</p>') +
+          : '<p class="sub">Dafür unter »Garten« die Postleitzahl eintragen und »Wetter abrufen« einschalten.</p>') +
         '<p class="sub">' +
         (perm === 'denied'
           ? 'Benachrichtigungen sind für Gröönkram blockiert. Du kannst sie in den Einstellungen deines Handys für diese App erlauben.'
@@ -12882,12 +13077,12 @@ function frostFields() {
   const g = state.garden,
     sg = state.frostSug && state.frostSug.lat === g.lat && state.frostSug.lon === g.lon ? state.frostSug : null;
   return (
-    '<label>Letzter Spätfrost, Monat<select data-f="frostM">' +
-    [3, 4, 5, 6].map(m => '<option value="' + m + '"' + (g.frostM === m ? ' selected' : '') + '>' + MON[m - 1] + '</option>').join('') +
-    '</select></label>' +
-    '<label>Tag<input data-f="frostD" type="number" min="1" max="31" value="' +
+    // ein Datum: Tag und Monat nebeneinander unter einer Überschrift (Marty, 10.12.2026)
+    '<div class="fwide frostrow" role="group" aria-label="Letzter Spätfrost"><span class="flbl">Letzter Spätfrost</span><span class="frostin"><input data-f="frostD" type="number" min="1" max="31" aria-label="Tag" value="' +
     g.frostD +
-    '"></label>' +
+    '"><select data-f="frostM" aria-label="Monat">' +
+    [3, 4, 5, 6].map(m => '<option value="' + m + '"' + (g.frostM === m ? ' selected' : '') + '>' + MON[m - 1] + '</option>').join('') +
+    '</select></span></div>' +
     (typeof g.lon === 'number'
       ? '<div class="fwide frostsug">' +
         (sg
@@ -16369,7 +16564,7 @@ function rowGantt(ps, t) {
       .split('')
       .map(c => '<span>' + c + '</span>')
       .join('') +
-    '</span></div><p class="sleg"><i class="lg bed"></i>im Beet <i class="lg harv"></i>Ernte <i class="lg now"></i>' +
+    '</span></div><p class="sleg"><i class="lg inbed"></i>im Beet <i class="lg harv"></i>Ernte <i class="lg now"></i>' +
     esc(fmt(t)) +
     '</p></div>'
   );
@@ -17739,7 +17934,8 @@ const HOWTO_K = {
   'Kartoffel|Legen':
     'Vorgekeimte Knollen mit den Keimen nach oben etwa 10 cm tief legen, in der Reihe 30–35 cm Abstand, und mit Erde bedecken.'
 };
-function howTo(typ, k) {
+// cat: Aufgaben-Art; eine Aussaat der Kategorie »aussaat« ist Voranzucht (drinnen), auch wenn der Schritt nur »Aussaat« heißt (Tomate)
+function howTo(typ, k, cat) {
   const kk = k
     ? String(k)
         .replace(/,.*$/, '')
@@ -17748,6 +17944,7 @@ function howTo(typ, k) {
   if (HOWTO_K[kk + '|' + typ]) return HOWTO_K[kk + '|' + typ];
   if (/^Ernte|^Blüte und Ernte/.test(typ) && !/Samen|Herbstsaat/.test(typ) && typeof ernteText === 'function' && ernteText(k))
     return ernteText(k);
+  if (cat === 'aussaat' && /^Aussaat$/.test(typ)) return howTo0('Aussaat (Voranzucht)'); // nicht die Saatrille im Beet (Fund Marty, 10.12.2026)
   return howTo0(typ);
 }
 function howTo0(typ) {
@@ -17778,14 +17975,14 @@ function noteInHow(note, how) {
   return n / A.size >= 0.5;
 }
 function noteShown(t) {
-  return t.notiz && !noteInHow(t.notiz, howTo(t.typ, t.name)) ? t.notiz : '';
+  return t.notiz && !noteInHow(t.notiz, howTo(t.typ, t.name, t.cat)) ? t.notiz : '';
 }
 
 // Alle Warnhinweise einer Aufgabe (aus Notiz und Erklärung), ohne Doppelungen; sie stehen immer über der Erklärung
 function warnsOf(t) {
   const out = [],
     stems = [];
-  [noteShown(t), howTo(t.typ, t.name)].forEach(s => {
+  [noteShown(t), howTo(t.typ, t.name, t.cat)].forEach(s => {
     (String(s || '').match(new RegExp(WARN_RE.source, 'gi')) || []).forEach(m => {
       const st = m
         .toLowerCase()
@@ -17807,8 +18004,8 @@ const warnHtml = t => {
 };
 
 // Erklärung ohne die Stellen, die schon als Warnung darüber stehen
-function howPlain(typ, k) {
-  let s = howTo(typ, k).replace(/Achtung:\s*/g, '');
+function howPlain(typ, k, cat) {
+  let s = howTo(typ, k, cat).replace(/Achtung:\s*/g, '');
   s = s.replace(new RegExp('(' + WARN_RE.source + ')\\s*[:;,]?\\s*', 'gi'), '');
   s = s
     .replace(/\s*[,;:]\s*([.;]|$)/g, '$1')
@@ -19521,10 +19718,19 @@ function seedCard() {
         '</tbody></table>'
       : '<p class="sub">Keine.</p>';
   const sub = t => '<span class="sub">' + t + '</span>';
+  // Pflanzgut in den Wörtern der Auspflanzen-Karten (Marty, 10.12.2026): Zehen, Knollen, Pflanzen …; Tätigkeit aus dem Kulturablauf (stecken, legen, pflanzen)
+  const gutUnit = (k, n) => {
+      const u = CARD_UNIT[k];
+      return n === 1 ? (u ? CARD_UNIT_ONE[u] || u : 'Pflanze') : u || 'Pflanzen';
+    },
+    gutVerb = k => {
+      const st = ((CULT[k] || {}).schritte || []).find(x => /^(Stecken|Legen|Pflanzen|Auspflanzen)/.test(x.typ));
+      return st ? (/^Auspflanzen/.test(st.typ) ? 'pflanzen' : st.typ.split(' ')[0].toLowerCase()) : 'pflanzen';
+    };
   return (
     '<section class="rowcard seedcard"><h2>Saatgut-Liste</h2><p class="sub">Bedarf für ' +
     state.year +
-    ', ermittelt aus dem Plan aller Beete. Mengen sind Richtwerte.</p>' +
+    ', ermittelt aus dem Plan aller Beete: was in diesem Jahr neu gesät oder gesetzt wird. Mengen sind Richtwerte.</p>' +
     '<div class="seedsortrow"><span class="sub">Sortiert nach:</span><div class="seg2 sm seedsort" role="group" aria-label="Sortiert nach"><button data-a="seedsort" data-v="abc" aria-pressed="' +
     !byDate +
     '">Alphabet</button><button data-a="seedsort" data-v="datum" aria-pressed="' +
@@ -19552,10 +19758,12 @@ function seedCard() {
         '<tr><td><strong>' +
         esc(short(e.k)) +
         '</strong>' +
-        sub('legen / stecken ab ' + d(e.first)) +
+        sub(gutVerb(e.k) + ' ab ' + d(e.first)) +
         '</td><td class="num">' +
         Math.ceil(e.n) +
-        ' Stück</td></tr>',
+        ' ' +
+        gutUnit(e.k, Math.ceil(e.n)) +
+        '</td></tr>',
       'gut'
     ) +
     '<h3>Gründüngung</h3>' +
@@ -19584,7 +19792,8 @@ function seedCard() {
             sub('pflanzen ab ' + d(e.first)) +
             '</td><td class="num">' +
             Math.ceil(e.n) +
-            ' Stück</td></tr>',
+            (Math.ceil(e.n) === 1 ? ' Pflanze' : ' Pflanzen') +
+            '</td></tr>',
           'kauf'
         )
       : '') +
@@ -20482,6 +20691,8 @@ function harvestNeeds() {
       (yp.rows[a.id] || []).forEach(r =>
         r.p.forEach(p => {
           if (p.sys || p.line || kind(p.k) === 'gd' || !ERTRAG[p.k] || noHarvest(p, state.year)) return; // vor dem ersten Erntejahr kein Ertrag
+          if (p.hs > 365) return; // Ernte erst im Folgejahr (Knoblauch, Wintererbse): zählt dort über den Bestand
+          if (p.carry && WINTER_END[p.k]) return; // Wintergemüse (Winterspinat, Feldsalat): Ernte begann schon im Vorjahr und zählt dort (Fund Marty, 10.12.2026: Erntebeginn März, Ende 2028)
           const n = Math.max(1, typeof plantsOfP === 'function' ? plantsOfP(a, r, p) : 1),
             w = (() => {
               try {
@@ -20543,7 +20754,7 @@ function fmtAmt(v, unit) {
 function harvestCard() {
   const all = harvestNeeds(),
     byDate = state.lagerSort === 'datum',
-    d = x => (x < 999 ? fmt(x > 365 ? x - 365 : x) + (x > 365 ? ' ' + (state.year + 1) : '') : '–');
+    d = x => (x < 999 ? (fmt(x > 365 ? x - 365 : x) + (x > 365 ? ' ' + (state.year + 1) : '')).replace(/ /g, '\u00a0') : '–'); // ein Datum bricht nicht um
   const srt = l => l.sort(byDate ? (a, b) => a.early - b.early || a.k.localeCompare(b.k, 'de') : (a, b) => a.k.localeCompare(b.k, 'de'));
   const tbl = (rows, head) =>
     rows.length
@@ -20570,7 +20781,7 @@ function harvestCard() {
   return (
     '<section class="rowcard seedcard lagercard"><h2>Lager</h2><p class="sub">Zu erwartende Ernte ' +
     state.year +
-    ', ermittelt aus dem Plan aller Beete und den Pflanzen im Garten. Mengen sind Richtwerte.</p>' +
+    ', ermittelt aus dem Plan aller Beete und den Pflanzen im Garten, mit allem, was schon steht. Mengen sind Richtwerte.</p>' +
     '<div class="seedsortrow"><span class="sub">Sortiert nach:</span><div class="seg2 sm seedsort" role="group" aria-label="Sortiert nach"><button data-a="lagersort" data-v="abc" aria-pressed="' +
     !byDate +
     '">Alphabet</button><button data-a="lagersort" data-v="datum" aria-pressed="' +
@@ -21627,6 +21838,14 @@ document.addEventListener(
       tourGo(TOUR_STEPS[0]);
       return;
     }
+    // »Tutorial beenden« in den Einstellungen (Marty, 11.12.2026): Wurm ganz aus, keine Lasche, keine Hinweise beim ersten Besuch
+    if (a === 'tourend') {
+      t.status = 'skipped';
+      tourSheet = null;
+      save();
+      render();
+      return;
+    }
     if (a === 'tourtab') {
       if (t.status === 'active' && t.cur && !t.done[t.cur]) tourGo(t.cur);
       else {
@@ -21728,18 +21947,6 @@ document.addEventListener(
         tourSheet.page = n;
         tourPaint(true);
       } else tourDone(s.id);
-      return;
-    }
-    if (a === 'tourset') {
-      if (el.checked) {
-        t.status = 'active';
-        tourSheet = { kind: 'intro' };
-      } else {
-        t.status = 'skipped';
-        tourSheet = null;
-      }
-      save();
-      render();
       return;
     }
   },
@@ -26621,7 +26828,7 @@ function baseSettings(withSite, bare) {
       .join('') +
     '<button class="btn small ghost gadd" data-a="gardenadd">+ Weiteren Garten anlegen</button></div>';
   if (bare) {
-    // in den Einstellungen: Gärten, Garten, Standort und Wetter, Klima und Haushalt in einer Rubrik
+    // in den Einstellungen: Gärten, dieser Garten und Standort in einer Rubrik
     const f0 =
       '<div class="fgrid"><label class="fwide">Name des Gartens<input data-f="name" value="' +
       esc(g.name) +
@@ -26632,16 +26839,13 @@ function baseSettings(withSite, bare) {
       '"></label><label>Nordrichtung in Grad (0 = oben)<input data-f="north" type="number" min="0" max="359" step="5" value="' +
       g.north +
       '"></label></div>';
+    // ohne Zwischenüberschriften; Personen, Spätfrost und Anzuchtorte stehen unter »Planung« (Marty, 10.12.2026)
     return (
-      '<h4 class="seth4">Gärten</h4>' +
       rows +
-      '<h4 class="seth4">Dieser Garten</h4>' +
       f0 +
-      '<h4 class="seth4">Standort und Wetter</h4><div class="fgrid locgrid">' +
+      '<div class="fgrid locgrid">' +
       locFields() +
-      frostFields() +
-      '</div><h4 class="seth4">Haushalt</h4>' +
-      siteFields(true, false, true) +
+      '</div>' +
       (list.length > 1
         ? '<div class="row gdelrow"><button class="btn small danger" data-a="gardendel">Diesen Garten löschen</button></div>'
         : '')
@@ -27773,7 +27977,7 @@ function degC(v) {
 function wxLine() {
   const g = state.garden;
   if (typeof g.lon !== 'number' || !state.wxOn)
-    return 'Für Wetterlage und Temperatur in den Einstellungen unter »Gärten« die Postleitzahl eintragen und »Wetter abrufen« einschalten.';
+    return 'Für Wetterlage und Temperatur in den Einstellungen unter »Garten« die Postleitzahl eintragen und »Wetter abrufen« einschalten.';
   const w = wxFresh(),
     hh = shHour(),
     clock = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -27994,6 +28198,14 @@ setInterval(() => {
   const l = document.querySelector('.wxline');
   if (l) l.innerHTML = wxLine();
 }, 5 * 60e3);
+let setPageScroll = 0; // Scrollstelle der Einstellungen, während der Datenschutz offen ist
+// zurück von der Unterseite an dieselbe Stelle der Einstellungen (Knopf, Esc, Zurück-Geste)
+function setPageClose() {
+  state.setPage = null;
+  render();
+  const d = document.querySelector('.setdlg');
+  if (d) d.scrollTop = setPageScroll;
+}
 // ---------- Eigene Rückfrage statt Browser-Dialog (in eingebetteten Ansichten blockiert)
 let pendingAsk = null,
   pendingAlt = null;
@@ -28012,7 +28224,7 @@ function ask(text, yesLabel, onYes, noLabel, altLabel, onAlt, danger) {
     '<div class="askbox"><p>' +
     esc(text) +
     '</p><div class="row' +
-    (onAlt ? ' col' : '') +
+    (onAlt ? ' stack' : '') + // untereinander; nicht »col«, das ist die Spalte im Gemüse-Beet (44 px)
     '">' +
     (onYes ? '<button class="btn' + (danger ? ' danger' : '') + '" data-a="askyes">' + esc(yesLabel || 'Ja') + '</button>' : '') +
     (onAlt ? '<button class="btn' + (danger ? ' danger' : ' ghost') + '" data-a="askalt">' + esc(altLabel) + '</button>' : '') +
@@ -28624,7 +28836,19 @@ document.addEventListener('click', e => {
     render();
   } else if (a === 'settingsclose') {
     state.settingsOpen = false;
+    state.setPage = null;
     render();
+  } else if (a === 'setpage' || a === 'setpageback') {
+    // Datenschutz als Unterseite der Einstellungen; zurück an dieselbe Stelle
+    if (a === 'setpageback') setPageClose();
+    else {
+      const dlg = document.querySelector('.setdlg');
+      setPageScroll = dlg ? dlg.scrollTop : 0;
+      state.setPage = el.dataset.v;
+      render();
+      const d2 = document.querySelector('.setdlg');
+      if (d2) d2.scrollTop = 0;
+    }
   } else if (a === 'replace') {
     const k = el.dataset.k,
       fn = doReplace;
@@ -29001,16 +29225,21 @@ document.addEventListener('click', e => {
       if (state.weekPicked && state.week) {
         state.weekPicked = false;
         render.calJump = true;
-      } else calWeekToday();
-    } else if (state.calPrevYear) {
-      state.year = state.calPrevYear;
-      state.calPrevYear = null;
+      } else calWeekDefault();
     }
     render.calJump = true;
     save();
     render();
   } else if (a === 'week') {
-    state.week = Math.min(365, Math.max(1, (state.week || todayDoy()) + +el.dataset.d));
+    // über den Jahreswechsel ins Nachbarjahr, wenn es dafür einen Plan gibt
+    const nw = (state.week || todayDoy()) + +el.dataset.d,
+      ny = nw > 365 ? state.year + 1 : nw < 1 ? state.year - 1 : state.year;
+    if (ny !== state.year && state.years[ny]) {
+      state.year = ny;
+      state.week = nw > 365 ? nw - 365 : nw + 365;
+      state.selP = null;
+      state.selStrip = null;
+    } else state.week = Math.min(365, Math.max(1, nw));
     save();
     render();
   } else if (a === 'weektoday') {
@@ -29974,11 +30203,10 @@ document.addEventListener('change', e => {
     setTimeout(render, 0);
   }
   if (t.dataset.c === 'region') {
-    if (t.value !== 'x') {
-      state.garden.lat = +t.value;
-      gardenChanged(false);
-      render();
-    }
+    state.regionOwn = t.value === 'x'; // Breitengrad-Feld nur bei »eigener Breitengrad«
+    if (t.value !== 'x') state.garden.lat = +t.value;
+    gardenChanged(false);
+    render();
   }
   if (t.dataset.c === 'anim') {
     state[t.dataset.k] = !t.checked;
@@ -32620,6 +32848,7 @@ document.addEventListener(
     }
     if (state.settingsOpen && !t.closest('.setdlg, [data-a="settings"]')) {
       state.settingsOpen = false;
+      state.setPage = null;
       setTimeout(render, 0);
     }
   },
@@ -32710,6 +32939,7 @@ document.addEventListener(
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && state.settingsOpen) {
+    if (state.setPage) return setPageClose(); // erst von der Unterseite zurück zu den Einstellungen
     state.settingsOpen = false;
     render();
   }
@@ -32937,23 +33167,13 @@ function fitSelects(root) {
 })();
 
 // Wochenansicht startet immer in der heutigen Woche, im Jahr des heutigen Datums; das Planungsjahr wird beim Verlassen des Kalenders wiederhergestellt
-function calWeekToday() {
-  const y = new Date().getFullYear();
-  state.week = null;
+// Welche Woche zeigt »Woche« (Marty, 10.12.2026, A): im laufenden Jahr die heutige, im Planjahr die ab 1. März (wie die Zeitleiste); das Jahr bleibt
+function calWeekDefault() {
+  state.week = state.year > new Date().getFullYear() ? SEASON_START : null;
   render.calJump = true;
-  if (state.year !== y && state.years[y]) {
-    if (!state.calPrevYear) state.calPrevYear = state.year;
-    state.year = y;
-    state.selP = null;
-    state.selStrip = null;
-  }
 }
 function calTodayEnter(from) {
-  if (state.view === 'kalender' && from !== 'kalender' && (state.calView || 'Woche') === 'Woche') calWeekToday();
-  else if (from === 'kalender' && state.view !== 'kalender' && state.calPrevYear) {
-    if (state.year === new Date().getFullYear()) state.year = state.calPrevYear;
-    state.calPrevYear = null;
-  }
+  if (state.view === 'kalender' && from !== 'kalender' && (state.calView || 'Woche') === 'Woche') calWeekDefault();
 }
 
 // Pfeile des Feinschiebens: Antippen einen Schritt, gedrückt halten wiederholt. Schritte kurz hintereinander (auch das Halten) sind ein Rückgängig-Schritt
@@ -33437,6 +33657,7 @@ function uiTop() {
       state.toolOpen = false;
       render();
     };
+  if (state.settingsOpen && state.setPage) return () => setPageClose();
   if (state.settingsOpen)
     return () => {
       state.settingsOpen = false;
