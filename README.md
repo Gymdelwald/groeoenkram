@@ -30,4 +30,4 @@ Sicherungen erstellt man in der App unter Einstellungen → Datensicherung.
 
 ## Schriften
 
-Bricolage Grotesque, Nunito Sans und Caveat stehen unter der SIL Open Font License 1.1 (siehe `fonts/LICENSE-OFL.txt`).
+Fredoka, Bricolage Grotesque und Nunito Sans stehen unter der SIL Open Font License 1.1 (siehe `fonts/LICENSE-OFL.txt`).
